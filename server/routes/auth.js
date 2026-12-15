@@ -1,0 +1,96 @@
+import { Router } from 'express';
+import bcrypt from 'bcrypt';
+import pool from '../db.js';
+import { signToken, requireAuth } from '../middleware/auth.js';
+
+const router = Router();
+
+const SALT_ROUNDS = 10;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function cleanEmail(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+// Only these fields are ever sent to the client (never password_hash).
+function publicUser(user) {
+  return { id: user.id, name: user.name, email: user.email };
+}
+
+// POST /api/auth/register  { name, email, password } -> 201 { token, user }
+router.post('/register', async (req, res) => {
+  const body = req.body || {};
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = cleanEmail(body.email);
+  const password = typeof body.password === 'string' ? body.password : '';
+
+  if (!name || name.length > 100) {
+    return res.status(400).json({ error: 'Please enter your name (up to 100 characters)' });
+  }
+  if (!EMAIL_PATTERN.test(email) || email.length > 255) {
+    return res.status(400).json({ error: 'Please enter a valid email address' });
+  }
+  // bcrypt only uses the first 72 bytes of a password.
+  if (password.length < 8 || Buffer.byteLength(password) > 72) {
+    return res.status(400).json({ error: 'Password must be 8 to 72 characters' });
+  }
+
+  const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+  if (existing.length > 0) {
+    return res.status(409).json({ error: 'An account with this email already exists' });
+  }
+
+  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  let result;
+  try {
+    [result] = await pool.query(
+      'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
+      [name, email, passwordHash]
+    );
+  } catch (err) {
+    // Two sign-ups with the same email at the same moment
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'An account with this email already exists' });
+    }
+    throw err;
+  }
+
+  const user = { id: result.insertId, name, email };
+  res.status(201).json({ token: signToken(user), user: publicUser(user) });
+});
+
+// POST /api/auth/login  { email, password } -> 200 { token, user }
+router.post('/login', async (req, res) => {
+  const body = req.body || {};
+  const email = cleanEmail(body.email);
+  const password = typeof body.password === 'string' ? body.password : '';
+
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Please enter your email and password' });
+  }
+
+  const [rows] = await pool.query(
+    'SELECT id, name, email, password_hash FROM users WHERE email = ?',
+    [email]
+  );
+  const user = rows[0];
+  const passwordOk = user ? await bcrypt.compare(password, user.password_hash) : false;
+
+  // Same message for "no such email" and "wrong password"
+  if (!passwordOk) {
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+
+  res.json({ token: signToken(user), user: publicUser(user) });
+});
+
+// GET /api/auth/me  (login required) -> { user }
+router.get('/me', requireAuth, async (req, res) => {
+  const [rows] = await pool.query('SELECT id, name, email FROM users WHERE id = ?', [req.user.id]);
+  if (!rows[0]) {
+    return res.status(401).json({ error: 'Account not found, please log in again' });
+  }
+  res.json({ user: publicUser(rows[0]) });
+});
+
+export default router;
