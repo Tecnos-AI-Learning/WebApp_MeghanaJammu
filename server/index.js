@@ -1,4 +1,4 @@
-import 'dotenv/config'; // loads server/.env before anything else reads process.env
+import './env.js'; // must stay first: loads server/.env before db.js reads it
 import express from 'express';
 import cors from 'cors';
 import pool from './db.js';
@@ -25,8 +25,8 @@ app.get('/api/health', async (req, res) => {
     await pool.query('SELECT 1');
     res.json({ status: 'ok', db: 'ok' });
   } catch (err) {
-    console.error('Health check: database error:', err.message);
-    res.status(503).json({ status: 'error', db: 'unreachable' });
+    console.error('Health check: database error:', err.message || err.code);
+    res.status(503).json({ error: 'Database unreachable', status: 'error', db: 'unreachable' });
   }
 });
 

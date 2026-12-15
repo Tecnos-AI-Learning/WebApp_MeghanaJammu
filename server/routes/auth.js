@@ -8,6 +8,10 @@ const router = Router();
 const SALT_ROUNDS = 10;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Used when a login email doesn't exist, so the response takes as long as
+// a real password check and timing doesn't reveal which emails are registered.
+const DUMMY_HASH = bcrypt.hashSync('timing-safe-dummy-password', SALT_ROUNDS);
+
 function cleanEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
@@ -74,7 +78,9 @@ router.post('/login', async (req, res) => {
     [email]
   );
   const user = rows[0];
-  const passwordOk = user ? await bcrypt.compare(password, user.password_hash) : false;
+  // Always run bcrypt, even for an unknown email (see DUMMY_HASH above).
+  const hashMatches = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
+  const passwordOk = Boolean(user) && hashMatches;
 
   // Same message for "no such email" and "wrong password"
   if (!passwordOk) {
