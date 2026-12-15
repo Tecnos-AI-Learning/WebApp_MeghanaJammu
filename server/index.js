@@ -6,6 +6,7 @@ import categoriesRouter from './routes/categories.js';
 import neighborhoodsRouter from './routes/neighborhoods.js';
 import spotsRouter from './routes/spots.js';
 import authRouter from './routes/auth.js';
+import savedRouter from './routes/saved.js';
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is missing. Copy .env.example to .env and set it.');
@@ -36,6 +37,9 @@ app.use('/api/spots', spotsRouter);
 
 // Register, login, current user
 app.use('/api/auth', authRouter);
+
+// Saved spots (login required)
+app.use('/api/saved', savedRouter);
 
 // Unknown /api paths
 app.use('/api', (req, res) => {
