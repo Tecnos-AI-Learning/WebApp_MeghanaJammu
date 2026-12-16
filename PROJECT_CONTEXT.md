@@ -73,7 +73,7 @@ Known data limits: addresses are area-level only; hours and prices are approxima
 
 ## 5. Build status
 
-Plan: 11 build steps. **Steps 1–8 are done, merged into `main` and pushed** (step 8 is commit `4b42e39`). **Step 9 is done, tested and committed** (2026-12-16) on the local branch `feature/auth-pages`; it is not pushed or merged into `main` yet. **Step 10 is next.**
+Plan: 11 build steps. **Steps 1–9 are done, merged into `main` and pushed** (step 9 is commit `8dc38fa`). **Step 10 is done, tested and committed** (2026-12-16) on the local branch `feature/saved-spots`; it is not pushed or merged into `main` yet. **Step 11 is next.**
 
 | # | Step | Status |
 |---|---|---|
@@ -88,8 +88,8 @@ Plan: 11 build steps. **Steps 1–8 are done, merged into `main` and pushed** (s
 | 8 | Browse flow pages: Home category tiles, Category page, Neighborhood page, Spot detail page | Done, checked in browser |
 | – | Server fixes: clear error when port 5000 is in use (`server/index.js`), 400 for spot ids that are too large (`server/routes/spots.js`) | Done, committed separately |
 | 9 | Client auth: `AuthContext`, Login and Register pages, Navbar shows Login/Register or the user's name + Logout | Done, checked in browser |
-| **10** | **Save feature: `SaveButton`, `SavedPage`, `ProtectedRoute` (logged-out Save goes to `/login`), My Saved link in the Navbar** | **NEXT** |
-| 11 | Polish: loading and error states, CSS, dark/light toggle, favicon (missing, causes a harmless 404 in the browser console), show "Could not check your login" as visible text in the Navbar (now only hover text, which phone users cannot see), README | Pending |
+| 10 | Save feature: `SaveButton`, `SavedPage`, `ProtectedRoute` (logged-out Save goes to `/login`), My Saved link in the Navbar | Done, checked in browser (6 review findings fixed) |
+| **11** | **NEXT.** Polish: loading and error states, CSS, dark/light toggle, favicon (missing, causes a harmless 404 in the browser console), show "Could not check your login" as visible text in the Navbar (now only hover text, which phone users cannot see), README | Pending |
 
 Step 8 notes:
 - `client/src/useApi.js` is a small hook (`{ data, error, loading }`) that every browse page uses to load data. `PageStatus` shows the loading and error states.
@@ -97,7 +97,7 @@ Step 8 notes:
 - The Home page no longer shows the "Server: ok, database: ok" check. Use `http://localhost:5000/api/health` instead.
 
 Step 9 notes:
-- `client/src/AuthContext.jsx` gives `useAuth()`: `{ user, checking, checkFailed, retryCheck, login, register, logout }`. `checking` is true while a saved token is checked with `/auth/me`. `checkFailed` is true when that check could not be done. Only treat the user as logged out when `user` is null and both are false (`ProtectedRoute` in step 10 needs this).
+- `client/src/AuthContext.jsx` gives `useAuth()`: `{ user, checking, checkFailed, retryCheck, login, register, logout, expired, userApi }`. `checking` is true while a saved token is checked with `/auth/me`. `checkFailed` is true when that check could not be done. Only treat the user as logged out when `user` is null and both are false (`ProtectedRoute` and `SaveButton` rely on this).
 - Only a 401 from `/auth/me` removes the token. After any other error, an empty response or no answer within 10 seconds, the token is kept and the Navbar shows "Try again" and "Logout". `/login` and `/register` still work then.
 - A login or logout in one tab updates the other tabs, through the window `storage` event.
 - If the browser blocks site storage, browsing still works, and login and register show an error.
@@ -105,7 +105,20 @@ Step 9 notes:
 - To return to a page after login, link to `/login` with `state={{ from: pathname + search }}`. Without it, the user goes Home. `components/AuthForm.jsx` does the redirect and is shared by both pages.
 - The forms use `noValidate`, so the server's messages are shown instead of the browser's.
 
+Step 10 notes:
+- Use `userApi` from `useAuth()` for every request that needs a login. It works like `api()`, but always sends the token of the user shown on the screen (not whatever another tab just saved), gives up after 10 seconds, and logs the user out after a 401. A late 401 for an earlier user is ignored.
+- After a 401, `expired` is true and `LoginPage` shows "Your login has expired. Please log in again." This is the only place with that message. A login, register or logout clears it.
+- If a save or remove times out, the page says so and loads the saved list once more, because the server may have made the change anyway. If that fails too, it says the change could not be confirmed and offers "Try again".
+- Logout on `/saved` goes to Home. `Navbar.jsx` does the logout and the page change in one `startTransition`; without it, `ProtectedRoute` sends the user to `/login` first.
+- `client/src/useSavedSpots.js` loads `/saved` without caching. Components that use it must be under a `key={user.id}` (`ProtectedRoute` and `SaveButton` do this), so everything is thrown away when the user changes.
+- There is no "is this spot saved?" endpoint, so `SaveButton` loads the whole saved list and looks for the spot.
+- If the saved state cannot be loaded, the spot page shows a message and "Try again" instead of the button.
+- A spot saved or removed in one tab does not update other open tabs until they are refreshed or the page is opened again.
+
 Review findings deliberately skipped: (4) dev-only "cannot reach server" message when the Vite proxy returns a 5xx; (7) saved spots saved in the same second are ordered by spot id.
+
+Step 10 review finding skipped on purpose:
+- My Saved can miss a spot if it is opened while a save is still running (or still show one that is being removed). Opening the page again fixes it.
 
 Step 8 review findings also skipped on purpose:
 - A neighborhood page opened with a category that has no spots there shows "← All interests" instead of a link back to that category.
@@ -132,18 +145,12 @@ Step 8 review findings also skipped on purpose:
 ## 8. Exact next steps
 
 1. Start MySQL if needed, then run the server and the client (two terminals). Confirm `http://localhost:5000/api/health` reports the server and database as ok.
-2. Step 9 is already tested. To recheck it at `http://localhost:5173`:
-   - Logged out, the Navbar shows Login and Register.
-   - Open a spot, choose Register and create an account: you return to that spot, and the Navbar shows your name and Logout.
-   - Refresh: you stay logged in. `/login` and `/register` now go to Home.
-   - Log out, then log in with a wrong password: "Invalid email or password".
-   - Stop the server and refresh: the Navbar shows "Try again" and "Logout". Start the server and click "Try again": you are logged in again.
-   - Log out in one tab: a second open tab also shows Login and Register.
-3. When ready, push `feature/auth-pages` and merge it into `main`.
-4. Paste this into Claude Code to start step 10:
-
-```text
-Read CLAUDE.md and PROJECT_CONTEXT.md, and run git log --oneline -10. Steps 1-9 are done. Continue with build step 10: SaveButton on the spot detail page, SavedPage (/saved), ProtectedRoute, and a My Saved link in the Navbar for logged-in users. A logged-out user who clicks Save goes to /login and returns to the spot afterwards. Do not use useApi for saved spots, because it caches results. Include loading and error states. Stop after step 10 and tell me how to check it in the browser.
-```
-
-5. Continue with step 11 the same way.
+2. Step 10 is already tested. To recheck it at `http://localhost:5173`:
+   - Logged out, open a spot and click Save: you go to Login. After login you return to that spot, and it is not saved yet.
+   - Click Save: "✓ Saved" and a Remove button appear. Refresh: it is still saved.
+   - Click My Saved in the Navbar: the spot is listed. Click Remove: the empty message and the link to Explore appear.
+   - Click Logout on My Saved: you go to Home. Then open `/saved`: you go to Login, and return to `/saved` after login.
+   - Stop the server and click Save on a spot: an error message appears. Refresh `/saved`: "Could not check your login." with "Try again", not the Login page.
+   - Open `/saved` in two tabs, log out in one and log in as another user: the other tab shows only the new user's spots.
+3. When ready, push `feature/saved-spots` and merge it into `main`.
+4. Start step 11 (polish) in a new chat: read `CLAUDE.md` and this file, run `git log --oneline -10`, create a branch from `main`, and build step 11 only.

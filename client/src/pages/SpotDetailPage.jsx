@@ -1,8 +1,8 @@
 import { Link, useParams, useSearchParams } from 'react-router';
 import PageStatus from '../components/PageStatus.jsx';
+import SaveButton from '../components/SaveButton.jsx';
 import { useApi } from '../useApi.js';
 
-// The Save button is added in step 10.
 export default function SpotDetailPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -31,6 +31,7 @@ export default function SpotDetailPage() {
         {spot.category_name}
       </Link>
       <p>{spot.description || spot.short_description}</p>
+      <SaveButton key={spot.id} spotId={spot.id} />
 
       <dl className="details">
         <div>

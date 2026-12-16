@@ -28,13 +28,21 @@ export function setToken(token) {
   }
 }
 
+function timeoutError() {
+  const error = new Error('The server took too long to answer.');
+  error.timedOut = true;
+  return error;
+}
+
 // Usage: api('/categories')  or  api('/auth/login', { method: 'POST', body: { email, password } })
-// Pass a signal (e.g. AbortSignal.timeout(10_000)) to stop waiting for the server.
-export async function api(path, { method = 'GET', body, signal } = {}) {
+// Pass a signal (e.g. AbortSignal.timeout(10_000)) to stop waiting for the server. The error
+// then has timedOut = true: the server may still have done what was asked.
+// The saved token is sent unless another one is passed. For saved spots, use userApi from
+// useAuth instead.
+export async function api(path, { method = 'GET', body, signal, token = getToken() } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
-  const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
@@ -45,14 +53,16 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
       signal,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-  } catch {
+  } catch (err) {
+    if (err.name === 'TimeoutError') throw timeoutError();
     throw new Error('Cannot reach the server. Is it running?');
   }
 
   let data = null;
   try {
     data = await res.json();
-  } catch {
+  } catch (err) {
+    if (err.name === 'TimeoutError') throw timeoutError();
     // Response had no JSON body
   }
 

@@ -71,6 +71,13 @@ main.container {
   text-decoration: none;
 }
 
+/* Only the user name gets shorter when there is not enough room */
+.nav-links a,
+.nav-links button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .user-name {
   max-width: 12rem;
   overflow: hidden;
@@ -192,6 +199,19 @@ main.container {
   border-radius: 6px;
 }
 
+/* For links that look like a button */
+a.button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* A quieter button, for Remove */
+.button-secondary {
+  color: var(--color-accent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+}
+
 .button:disabled {
   cursor: default;
   opacity: 0.6;
@@ -228,6 +248,28 @@ main.container {
   color: var(--color-accent);
   background: var(--color-accent-soft);
   border-radius: 6px;
+}
+
+.save-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+
+/* A spot card with its Remove button below it */
+.saved-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* Fills the space, so the Remove buttons line up across a row of cards */
+.saved-item .card {
+  flex: 1;
+  width: 100%;
 }
 
 @media (max-width: 500px) {

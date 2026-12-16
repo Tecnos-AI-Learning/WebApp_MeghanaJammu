@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 
 // Shown by a page while its data is loading, or when loading failed.
-// onRetry is the reload function from useApi.
+// onRetry is called by "Try again", e.g. the reload function from useApi.
 export default function PageStatus({ error, onRetry }) {
   if (!error) {
     return (

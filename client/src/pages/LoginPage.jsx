@@ -3,7 +3,7 @@ import { useAuth } from '../AuthContext.jsx';
 import AuthForm from '../components/AuthForm.jsx';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, expired } = useAuth();
   const { state } = useLocation(); // passed on, so Register also returns to the right page
 
   return (
@@ -21,6 +21,11 @@ export default function LoginPage() {
         </>
       }
     >
+      {expired && (
+        <p className="form-error" role="alert">
+          Your login has expired. Please log in again.
+        </p>
+      )}
       <div className="field">
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required />
