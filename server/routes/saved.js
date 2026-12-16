@@ -8,7 +8,8 @@ const router = Router();
 router.use(requireAuth);
 
 function parseSpotId(value) {
-  return /^\d+$/.test(value) ? Number(value) : null;
+  const id = Number(value);
+  return /^\d+$/.test(value) && Number.isSafeInteger(id) ? id : null;
 }
 
 // GET /api/saved -> the logged-in user's saved spots, newest first
