@@ -34,9 +34,14 @@ router.post('/register', async (req, res) => {
   if (!EMAIL_PATTERN.test(email) || email.length > 255) {
     return res.status(400).json({ error: 'Please enter a valid email address' });
   }
-  // bcrypt only uses the first 72 bytes of a password.
-  if (password.length < 8 || Buffer.byteLength(password) > 72) {
-    return res.status(400).json({ error: 'Password must be 8 to 72 characters' });
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  }
+  // bcrypt only uses the first 72 bytes of a password. A Japanese character takes 3 bytes.
+  if (Buffer.byteLength(password) > 72) {
+    return res.status(400).json({
+      error: 'Password is too long. Use up to 72 English letters and numbers, or up to 24 Japanese characters',
+    });
   }
 
   const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
