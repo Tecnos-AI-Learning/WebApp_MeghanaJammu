@@ -9,10 +9,12 @@ export default function SpotCard({ spot, categorySlug }) {
   return (
     <Link to={`/spots/${spot.id}${query}`} className="card">
       <Photo src={spot.image_url} alt={`Photo of ${spot.name}`} />
-      <h3>{spot.name}</h3>
-      <p>{spot.short_description}</p>
-      {spot.budget_text && <p className="muted">{spot.budget_text}</p>}
-      <span className="tag">{spot.category_name}</span>
+      <div className="card-body">
+        <h3>{spot.name}</h3>
+        <p>{spot.short_description}</p>
+        {spot.budget_text && <p className="muted">{spot.budget_text}</p>}
+        <span className="tag">{spot.category_name}</span>
+      </div>
     </Link>
   );
 }

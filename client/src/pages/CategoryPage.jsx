@@ -13,9 +13,11 @@ export default function CategoryPage() {
 
   return (
     <section>
-      <Link to="/">← All interests</Link>
+      <Link to="/" className="back-link">
+        ← All interests
+      </Link>
       <h1>{category.name}</h1>
-      <p>{category.description}</p>
+      <p className="lead">{category.description}</p>
       {neighborhoods.length === 0 ? (
         <p className="muted">No neighborhoods for this interest yet.</p>
       ) : (

@@ -4,6 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tokyo Travel Guide</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Sets the theme before anything is drawn, so the wrong one never flashes.
+      // The saved choice comes first, then the system setting. See ThemeToggle.jsx.
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('tokyo_guide_theme');
+        } catch (error) {
+          // Storage is blocked: use the system setting
+        }
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <!-- Linked here and not imported in main.jsx, so the page is never shown without it -->
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>
     <div id="root"></div>

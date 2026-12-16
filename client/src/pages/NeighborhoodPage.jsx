@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router';
 import PageStatus from '../components/PageStatus.jsx';
+import Photo from '../components/Photo.jsx';
 import SpotCard from '../components/SpotCard.jsx';
 import { useApi } from '../useApi.js';
 
@@ -31,12 +32,21 @@ export default function NeighborhoodPage() {
   return (
     <section>
       {matching.length > 0 ? (
-        <Link to={`/categories/${categorySlug}`}>← {matching[0].category_name}</Link>
+        <Link to={`/categories/${categorySlug}`} className="back-link">
+          ← {matching[0].category_name}
+        </Link>
       ) : (
-        <Link to="/">← All interests</Link>
+        <Link to="/" className="back-link">
+          ← All interests
+        </Link>
       )}
-      <h1>{neighborhood.name}</h1>
-      <p>{neighborhood.description}</p>
+      <div className="banner">
+        <Photo src={neighborhood.image_url} alt={`Photo of ${neighborhood.name}`} />
+        <div className="photo-text">
+          <h1>{neighborhood.name}</h1>
+          <p>{neighborhood.description}</p>
+        </div>
+      </div>
 
       {spots.length === 0 && <p className="muted">No spots here yet.</p>}
 

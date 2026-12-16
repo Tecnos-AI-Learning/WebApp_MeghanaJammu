@@ -1,6 +1,7 @@
 import { startTransition } from 'react';
-import { Link, useLocation, useMatch, useNavigate } from 'react-router';
+import { Link, NavLink, useLocation, useMatch, useNavigate } from 'react-router';
 import { useAuth } from '../AuthContext.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 export default function Navbar() {
   const { user, checking, checkFailed, retryCheck, logout } = useAuth();
@@ -26,31 +27,24 @@ export default function Navbar() {
     <header className="navbar">
       <nav className="container navbar-inner">
         <Link to="/" className="brand">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
           Tokyo Travel Guide
         </Link>
         <div className="nav-links">
-          <Link to="/">Explore</Link>
-          {user && <Link to="/saved">My Saved</Link>}
+          <NavLink to="/" end>
+            Explore
+          </NavLink>
+          {user && <NavLink to="/saved">My Saved</NavLink>}
           {/* While checking, show neither set of links, so the wrong one never flashes. */}
           {!checking && !checkFailed && !user && (
             <>
-              <Link to="/login" state={authState} replace={onAuthPage}>
+              <NavLink to="/login" state={authState} replace={onAuthPage}>
                 Login
-              </Link>
-              <Link to="/register" state={authState} replace={onAuthPage}>
+              </NavLink>
+              <NavLink to="/register" state={authState} replace={onAuthPage}>
                 Register
-              </Link>
+              </NavLink>
             </>
-          )}
-          {checkFailed && (
-            <button
-              type="button"
-              className="link-button"
-              title="Could not check your login"
-              onClick={retryCheck}
-            >
-              Try again
-            </button>
           )}
           {user && (
             <span className="user-name" title={user.name}>
@@ -63,7 +57,18 @@ export default function Navbar() {
             </button>
           )}
         </div>
+        <ThemeToggle />
       </nav>
+      {checkFailed && (
+        <div className="nav-notice" role="status">
+          <div className="container">
+            Could not check your login.{' '}
+            <button type="button" className="link-button" onClick={retryCheck}>
+              Try again
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

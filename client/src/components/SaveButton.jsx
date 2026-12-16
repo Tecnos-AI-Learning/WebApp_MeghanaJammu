@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../AuthContext.jsx';
 import { UNCONFIRMED_MESSAGE, useSavedSpots } from '../useSavedSpots.js';
+import Icon from './Icon.jsx';
 
 // Saves or removes a spot. Logged-out users are sent to /login and come back afterwards.
 // Give it key={spotId}, so that it starts from scratch for a different spot.
@@ -19,7 +20,8 @@ export default function SaveButton({ spotId }) {
   if (checking) {
     return (
       <div className="save-area">
-        <button type="button" className="button" disabled>
+        <button type="button" className="button button-large" disabled>
+          <Icon name="heart" />
           Save
         </button>
       </div>
@@ -34,7 +36,8 @@ export default function SaveButton({ spotId }) {
 
   return (
     <div className="save-area">
-      <Link to="/login" state={loginState} className="button">
+      <Link to="/login" state={loginState} className="button button-large">
+        <Icon name="heart" />
         Save
       </Link>
     </div>
@@ -122,10 +125,11 @@ function SaveToggle({ spotId, onLoggedOut }) {
       )}
       <button
         type="button"
-        className={saved ? 'button button-secondary' : 'button'}
+        className={saved ? 'button button-large button-secondary' : 'button button-large'}
         disabled={loading || sending}
         onClick={handleClick}
       >
+        {!saved && <Icon name="heart" />}
         {label}
       </button>
       {error && (

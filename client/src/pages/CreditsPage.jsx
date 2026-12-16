@@ -4,7 +4,7 @@ export default function CreditsPage() {
   return (
     <section>
       <h1>Photo credits</h1>
-      <p>
+      <p className="lead">
         All photos are from Wikimedia Commons. They were resized for this site, and some are shown
         cropped. Thank you to everyone who shared them.
       </p>

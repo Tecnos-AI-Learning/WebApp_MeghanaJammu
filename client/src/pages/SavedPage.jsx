@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../AuthContext.jsx';
+import Icon from '../components/Icon.jsx';
 import PageStatus from '../components/PageStatus.jsx';
 import SpotCard from '../components/SpotCard.jsx';
 import { UNCONFIRMED_MESSAGE, useSavedSpots } from '../useSavedSpots.js';
@@ -75,17 +76,17 @@ export default function SavedPage() {
   }
 
   const timeoutNotice = timeoutMessage && (
-    <p className="form-error" role="alert">
+    <p className="form-error page-notice" role="alert">
       {timeoutMessage}
     </p>
   );
 
   if (!spots) {
     return (
-      <>
+      <section>
         {timeoutNotice}
         <PageStatus />
-      </>
+      </section>
     );
   }
 
@@ -94,9 +95,14 @@ export default function SavedPage() {
       <h1>My Saved</h1>
       {timeoutNotice}
       {spots.length === 0 ? (
-        <p>
-          You have no saved spots yet. <Link to="/">Explore Tokyo</Link> to find some.
-        </p>
+        <div className="empty-state panel">
+          <Icon name="heart" />
+          <h2>No saved spots yet</h2>
+          <p>Found a place you like? Press Save on its page and it will wait for you here.</p>
+          <Link to="/" className="button">
+            Explore Tokyo
+          </Link>
+        </div>
       ) : (
         <div className="card-grid">
           {spots.map((spot) => (

@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router';
+import Icon from '../components/Icon.jsx';
 import PageStatus from '../components/PageStatus.jsx';
 import Photo from '../components/Photo.jsx';
 import SaveButton from '../components/SaveButton.jsx';
@@ -17,34 +18,46 @@ export default function SpotDetailPage() {
   const neighborhoodLink = `/neighborhoods/${spot.neighborhood_slug}${query}`;
 
   const details = [
-    ['Address', spot.address],
-    ['Nearest station', spot.nearest_station],
-    ['Opening hours', spot.opening_hours],
-    ['Best time to visit', spot.best_time_to_visit],
-    ['Budget', spot.budget_text],
+    ['pin', 'Address', spot.address],
+    ['train', 'Nearest station', spot.nearest_station],
+    ['clock', 'Opening hours', spot.opening_hours],
+    ['sun', 'Best time to visit', spot.best_time_to_visit],
+    ['wallet', 'Budget', spot.budget_text],
   ];
 
   return (
-    <article className="spot-detail">
-      <Link to={neighborhoodLink}>← {spot.neighborhood_name}</Link>
-      <h1>{spot.name}</h1>
-      <Link to={`/categories/${spot.category_slug}`} className="tag">
-        {spot.category_name}
+    <article>
+      <Link to={neighborhoodLink} className="back-link">
+        ← {spot.neighborhood_name}
       </Link>
-      <Photo src={spot.image_url} alt={`Photo of ${spot.name}`} />
-      <p>{spot.description || spot.short_description}</p>
-      <SaveButton key={spot.id} spotId={spot.id} />
+      <div className="spot-top">
+        <Photo src={spot.image_url} alt={`Photo of ${spot.name}`} />
+        <div>
+          <Link to={`/categories/${spot.category_slug}`} className="tag">
+            {spot.category_name}
+          </Link>
+          <h1>{spot.name}</h1>
+          <p>{spot.description || spot.short_description}</p>
+          <SaveButton key={spot.id} spotId={spot.id} />
+        </div>
+      </div>
 
       <dl className="details">
         <div>
-          <dt>Neighborhood</dt>
+          <dt>
+            <Icon name="map" />
+            Neighborhood
+          </dt>
           <dd>
             <Link to={neighborhoodLink}>{spot.neighborhood_name}</Link>
           </dd>
         </div>
-        {details.map(([label, value]) => (
+        {details.map(([icon, label, value]) => (
           <div key={label}>
-            <dt>{label}</dt>
+            <dt>
+              <Icon name={icon} />
+              {label}
+            </dt>
             <dd>{value || 'Not listed'}</dd>
           </div>
         ))}

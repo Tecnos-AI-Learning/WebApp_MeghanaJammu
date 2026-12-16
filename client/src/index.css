@@ -1,14 +1,37 @@
-/* Basic styles. More are added as pages are built; polished in step 11. */
-
-/* All colors live here, so a dark theme only has to override these values. */
+/* All colors live here. The dark theme below only overrides these values.
+   data-theme is set by the script in index.html and by ThemeToggle.jsx. */
 :root {
-  --color-bg: #fafaf7;
+  color-scheme: light;
+  --color-bg: #f6f7fa;
   --color-surface: #fff;
-  --color-text: #1f2328;
-  --color-muted: #6b6f76;
-  --color-border: #e5e5e0;
-  --color-accent: #b3261e;
-  --color-accent-soft: #fbeae8;
+  --color-text: #1a2033;
+  --color-muted: #596175;
+  --color-border: #dde1ea;
+  --color-accent: #b8301c; /* links and small text */
+  --color-accent-soft: #fdecea;
+  --color-button: #b8301c;
+  --color-button-hover: #96230f;
+  --color-focus: #1f5fd6;
+  --shadow: 0 1px 3px rgb(26 32 51 / 10%);
+  --shadow-hover: 0 10px 24px rgb(26 32 51 / 16%);
+  --radius: 12px;
+  --radius-small: 8px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #10131c;
+  --color-surface: #1a1f2d;
+  --color-text: #edf0f6;
+  --color-muted: #a3acc0;
+  --color-border: #2f3649;
+  --color-accent: #ff9481;
+  --color-accent-soft: #3a211f;
+  --color-button: #c93a24;
+  --color-button-hover: #b02f1b;
+  --color-focus: #8fb4ff;
+  --shadow: 0 1px 3px rgb(0 0 0 / 40%);
+  --shadow-hover: 0 10px 24px rgb(0 0 0 / 50%);
 }
 
 *,
@@ -18,27 +41,146 @@
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Yu Gothic', sans-serif;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--color-text);
   background: var(--color-bg);
 }
 
+/* Keeps the footer at the bottom of the window on short pages */
+#root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+h1 + .card-grid,
+h1 + .panel,
+h1 + .auth-form {
+  margin-top: 1.5rem;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.35rem, 1.2rem + 0.7vw, 1.7rem);
+  letter-spacing: -0.01em;
+}
+
 a {
   color: var(--color-accent);
+  text-underline-offset: 0.2em;
 }
 
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 1rem;
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
-main.container {
-  padding-top: 1.5rem;
-  padding-bottom: 3rem;
+.icon {
+  flex-shrink: 0;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+
+.muted {
+  color: var(--color-muted);
+}
+
+/* Hidden on the screen, but read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Page layout --- */
+
+.container,
+.page > * {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.page {
+  flex: 1;
+  padding-block: 1.5rem 4rem;
+}
+
+/* For a part of a page that fills the whole window width */
+.page > .full-width {
+  max-width: none;
+  margin-top: -1.5rem;
+  padding: 0;
+}
+
+/* Boxes keep some space to the sides of the window */
+.page > .panel,
+.page > .error-box {
+  width: calc(100% - 2rem);
+  max-width: 1128px;
+  padding: 1.75rem;
+}
+
+/* A box in the middle of the page */
+.page > .panel {
+  max-width: 440px;
+  margin-top: 1.5rem;
+}
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.lead {
+  max-width: 65ch;
+  margin: 0 0 1.5rem;
+  font-size: 1.1rem;
+  color: var(--color-muted);
+}
+
+/* --- Navbar and footer --- */
 
 .navbar {
   background: var(--color-surface);
@@ -48,89 +190,389 @@ main.container {
 .navbar-inner {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  justify-content: space-between;
-  min-height: 56px;
+  gap: 1.25rem;
+  min-height: 64px;
 }
 
 .brand {
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: auto;
   font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   color: var(--color-text);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .nav-links {
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  gap: 1.25rem;
   min-width: 0;
 }
 
-.nav-links a {
-  text-decoration: none;
-}
-
-/* Only the user name gets shorter when there is not enough room */
 .nav-links a,
 .nav-links button {
+  /* Only the user name gets shorter when there is not enough room */
   flex-shrink: 0;
+  padding: 0.25rem 0;
+  color: var(--color-text);
+  text-decoration: none;
   white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-links a:hover,
+.nav-links button:hover {
+  color: var(--color-accent);
+}
+
+/* The page that is open now */
+.nav-links a.active {
+  color: var(--color-accent);
+  border-bottom-color: currentColor;
 }
 
 .user-name {
   max-width: 12rem;
   overflow: hidden;
+  color: var(--color-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* A button that looks like the links next to it */
+.nav-notice {
+  padding: 0.5rem 0;
+  background: var(--color-accent-soft);
+}
+
+/* A button that looks like a link */
 .link-button {
   padding: 0;
   font: inherit;
   color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
   cursor: pointer;
   background: none;
   border: none;
 }
 
-.muted {
+.footer {
+  padding: 1.25rem 0;
+  font-size: 0.9rem;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+/* --- Buttons --- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--color-button);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-button-hover);
+}
+
+/* A quieter button, for Remove */
+.button-secondary {
+  color: var(--color-accent);
+  background: var(--color-surface);
+  border-color: var(--color-accent);
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+}
+
+.button-large {
+  min-width: 9rem;
+  padding: 0.8rem 1.6rem;
+  font-size: 1.05rem;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.icon-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.icon-button:hover {
+  color: var(--color-accent);
+  border-color: currentColor;
+}
+
+/* --- Photos --- */
+
+/* The fixed shape keeps the page from jumping while a photo loads */
+.photo {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--color-border);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   color: var(--color-muted);
 }
 
+.photo-placeholder .icon {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* White text over the bottom of a photo. The dark background belongs to the text and not to
+   the photo, so it is always behind all of the text, however long that is. */
+.photo-text {
+  position: relative;
+  padding-top: 5rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+  background: linear-gradient(transparent, rgb(12 15 26 / 68%) 5rem, rgb(12 15 26 / 88%));
+}
+
+.photo-text p {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* --- Carousel on the home page --- */
+
+.carousel {
+  position: relative;
+  color: #fff;
+  background: #262c3d;
+  touch-action: pan-y pinch-zoom; /* sideways swipes are handled in Carousel.jsx */
+}
+
+/* All slides are in the same grid cell, so the height fits the one with the longest text */
+.carousel-slides {
+  display: grid;
+}
+
+.carousel-slide {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  align-items: end;
+  min-height: clamp(440px, 68vh, 640px);
+  overflow: hidden;
+  opacity: 0;
+}
+
+.carousel-slide.active {
+  opacity: 1;
+}
+
+.carousel-slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carousel .photo-text {
+  padding-bottom: 5.5rem; /* room for the controls */
+}
+
+.carousel h2 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2.5rem, 1.8rem + 3.5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.carousel .button {
+  margin-top: 1.25rem;
+  text-shadow: none;
+}
+
+.carousel-controls {
+  position: absolute;
+  inset: auto 0 1.25rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.carousel .icon-button {
+  background: rgb(12 15 26 / 60%);
+  border-color: rgb(255 255 255 / 70%);
+}
+
+.carousel .icon-button:hover {
+  color: #12151f;
+  background: #fff;
+}
+
+/* The button is bigger than the dot you see, so it is easy to tap */
+.carousel-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 40px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.carousel-dot::before {
+  width: 10px;
+  height: 10px;
+  content: '';
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+
+.carousel-dot:hover::before,
+.carousel-dot[aria-current]::before {
+  background: #fff;
+}
+
+.carousel-dot[aria-current]::before {
+  width: 20px;
+}
+
+.carousel :focus-visible {
+  outline-color: #fff;
+}
+
+/* --- Home page --- */
+
+.home-section {
+  margin-top: 3rem;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  gap: 1rem;
+}
+
+.steps h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.steps p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.step-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 1.2rem;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: 50%;
+}
+
+/* --- Cards --- */
+
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  gap: 1rem;
-  margin: 1rem 0 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 1.5rem;
+  margin: 0 0 3rem;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: 1.25rem;
+  overflow: hidden;
   color: var(--color-text);
   text-decoration: none;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
-.card:hover,
-.card:focus-visible {
+.card:hover {
   border-color: var(--color-accent);
+  box-shadow: var(--shadow-hover);
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.1rem 1.25rem 1.25rem;
 }
 
 .card h2,
 .card h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.15rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
 }
 
 .card p {
   margin: 0 0 0.75rem;
+}
+
+.card p:last-child {
+  margin-bottom: 0;
 }
 
 /* Keeps the tag at the bottom, so tags line up across a row of cards */
@@ -140,44 +582,212 @@ main.container {
 
 .tag {
   display: inline-block;
-  padding: 0.15rem 0.6rem;
+  padding: 0.2rem 0.7rem;
   font-size: 0.85rem;
+  font-weight: 600;
   color: var(--color-accent);
   text-decoration: none;
   background: var(--color-accent-soft);
   border-radius: 999px;
 }
 
-/* The fixed shape keeps the page from jumping while a photo loads */
-.photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  background: var(--color-border);
-  border-radius: 6px;
+a.tag:hover {
+  text-decoration: underline;
 }
 
-.photo-placeholder {
+/* --- Neighborhood page --- */
+
+.banner {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(300px, 46vh, 420px);
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+  background: #262c3d;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.banner .photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* Without a photo, only the dark background of the banner is shown behind the text */
+.banner .photo-placeholder {
+  display: none;
+}
+
+.banner .photo-text {
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  padding-bottom: clamp(1.25rem, 4vw, 2rem);
+}
+
+.banner h1 {
+  margin-bottom: 0.5rem;
+  font-size: clamp(2.2rem, 1.6rem + 2.8vw, 3.5rem);
+}
+
+/* --- Spot page --- */
+
+.spot-top {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.spot-top .photo {
+  border-radius: var(--radius);
+}
+
+.spot-top h1 {
+  margin-top: 0.75rem;
+  overflow-wrap: break-word;
+}
+
+.save-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin: 2.5rem 0 1rem;
+  overflow: hidden;
+  background: var(--color-border); /* shows through the gaps as thin lines */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.details > div {
+  padding: 1.1rem 1.25rem;
+  background: var(--color-surface);
+}
+
+.details dt {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
   color: var(--color-muted);
 }
 
-.card .photo {
+.details dt .icon {
+  color: var(--color-accent);
+}
+
+.details dd {
+  margin: 0;
+}
+
+/* --- My Saved, and messages --- */
+
+/* A spot card with its Remove button below it */
+.saved-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
   margin-bottom: 1rem;
 }
 
-.spot-detail .photo {
-  margin-top: 1rem;
+/* Fills the space, so the Remove buttons line up across a row of cards */
+.saved-item .card {
+  flex: 1;
+  width: 100%;
 }
 
-.footer {
-  padding: 1rem 0;
-  font-size: 0.9rem;
-  border-top: 1px solid var(--color-border);
+.empty-state {
+  padding: 3rem 1.5rem;
+  text-align: center;
 }
+
+.empty-state > .icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-accent);
+}
+
+.empty-state h1,
+.empty-state h2 {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.empty-state p {
+  max-width: 45ch;
+  margin: 0 auto 1.5rem;
+  color: var(--color-muted);
+}
+
+.error-box {
+  padding: 1.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.error-box h1,
+.error-box h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-small);
+}
+
+/* A message above the content of a page */
+.page-notice {
+  margin-bottom: 1.5rem;
+}
+
+/* --- Login and Register --- */
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.auth-page > p {
+  margin: 1.25rem 0 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-small);
+}
+
+/* --- Photo credits --- */
 
 /* Lets the table scroll sideways on a phone instead of the whole page */
 .table-scroll {
@@ -192,7 +802,7 @@ main.container {
 
 .credits th,
 .credits td {
-  padding: 0.5rem;
+  padding: 0.6rem 0.5rem;
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -204,133 +814,79 @@ main.container {
   white-space: nowrap;
 }
 
-.spot-detail {
-  max-width: 720px;
+/* --- Smaller screens --- */
+
+@media (max-width: 800px) {
+  .spot-top {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .details {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
-.details {
-  margin: 1.5rem 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-}
+@media (max-width: 640px) {
+  /* The links go on their own row, below the name and the theme button */
+  .navbar-inner {
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding-block: 0.6rem;
+  }
 
-.details > div {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: 1rem;
-  padding: 0.75rem 1.25rem;
-}
-
-.details > div + div {
-  border-top: 1px solid var(--color-border);
-}
-
-.details dt {
-  color: var(--color-muted);
-}
-
-.details dd {
-  margin: 0;
-}
-
-.error-box {
-  padding: 1.25rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-accent);
-  border-radius: 10px;
-}
-
-.error-box h1 {
-  margin-top: 0;
-}
-
-.button {
-  padding: 0.5rem 1rem;
-  font: inherit;
-  color: var(--color-surface);
-  cursor: pointer;
-  background: var(--color-accent);
-  border: none;
-  border-radius: 6px;
-}
-
-/* For links that look like a button */
-a.button {
-  display: inline-block;
-  text-decoration: none;
-}
-
-/* A quieter button, for Remove */
-.button-secondary {
-  color: var(--color-accent);
-  background: var(--color-surface);
-  border: 1px solid var(--color-accent);
-}
-
-.button:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-
-.auth-page {
-  max-width: 400px;
-}
-
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.field input {
-  padding: 0.5rem 0.75rem;
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-muted);
-  border-radius: 6px;
-}
-
-.form-error {
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border-radius: 6px;
-}
-
-.save-area {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin: 1rem 0;
-}
-
-/* A spot card with its Remove button below it */
-.saved-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-/* Fills the space, so the Remove buttons line up across a row of cards */
-.saved-item .card {
-  flex: 1;
-  width: 100%;
+  .nav-links {
+    order: 1;
+    width: 100%;
+  }
 }
 
 @media (max-width: 500px) {
-  .details > div {
+  .details {
     grid-template-columns: 1fr;
-    gap: 0;
+  }
+}
+
+/* --- Movement: only for people who did not ask for reduced motion --- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .page > *,
+  .card-grid > * {
+    animation: fade-in 0.4s ease-out;
+  }
+
+  .button,
+  .icon-button,
+  .card,
+  .card img {
+    transition: 0.2s ease-out;
+    transition-property: color, background-color, border-color, box-shadow, transform;
+  }
+
+  .card img {
+    transition-duration: 0.4s;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+  }
+
+  .card:hover img {
+    transform: scale(1.05);
+  }
+
+  .carousel-slide {
+    transition: opacity 0.7s;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 }

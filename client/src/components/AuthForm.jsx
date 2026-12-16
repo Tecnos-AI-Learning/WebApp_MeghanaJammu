@@ -36,7 +36,7 @@ export default function AuthForm({ title, submitLabel, sendingLabel, onSubmit, f
 
   // noValidate: the server checks the fields, so its messages are the ones shown.
   return (
-    <section className="auth-page">
+    <section className="auth-page panel">
       <h1>{title}</h1>
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         {children}

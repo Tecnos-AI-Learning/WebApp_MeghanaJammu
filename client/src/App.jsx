@@ -18,7 +18,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <Navbar />
-      <main className="container">
+      <main className="page">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/categories/:slug" element={<CategoryPage />} />

@@ -58,7 +58,7 @@ client/src/
   api.js                fetch wrapper that adds the Bearer token
   AuthContext.jsx       user + token (localStorage), login/logout
   photoCredits.js       author and license of every photo, shown on /credits
-  components/           Navbar, Footer, Photo, SpotCard, NeighborhoodCard, SaveButton, ProtectedRoute
+  components/           Navbar, Footer, Carousel, Icon, ThemeToggle, Photo, SpotCard, NeighborhoodCard, SaveButton, ProtectedRoute
   pages/                Home, Login, Register, Category, Neighborhood, SpotDetail, Saved, Credits
 ```
 
