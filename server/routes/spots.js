@@ -5,7 +5,8 @@ const router = Router();
 
 // GET /api/spots/:id -> full spot details with its neighborhood and category
 router.get('/:id', async (req, res) => {
-  if (!/^\d+$/.test(req.params.id)) {
+  const id = Number(req.params.id);
+  if (!/^\d+$/.test(req.params.id) || !Number.isSafeInteger(id)) {
     return res.status(400).json({ error: 'Invalid spot id' });
   }
 
@@ -19,7 +20,7 @@ router.get('/:id', async (req, res) => {
        JOIN neighborhoods n ON n.id = s.neighborhood_id
        JOIN categories c ON c.id = s.category_id
       WHERE s.id = ?`,
-    [Number(req.params.id)]
+    [id]
   );
 
   const spot = rows[0];
