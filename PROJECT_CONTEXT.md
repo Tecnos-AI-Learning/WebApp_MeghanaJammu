@@ -1,0 +1,123 @@
+# PROJECT_CONTEXT.md — Tokyo Travel Guide
+
+Hand-off note for starting a fresh Claude Code chat. Read this and `CLAUDE.md` first, then run `git log --oneline -10` to confirm the state below.
+
+## 1. What this is
+
+A training assignment: build a small but complete full-stack web app with Claude. The scope is deliberately limited to **one working flow plus a few features**, not a huge app.
+
+**Tokyo Travel Guide** (chosen over a book-shopping app: more original, read-heavy, still shows auth, relational design and a multi-step flow).
+
+- GitHub: `https://github.com/Tecnos-AI-Learning/WebApp_MeghanaJammu` (branch `main`)
+- Local folder: `C:\Users\jammu.meghana\Downloads\WebApp_MeghanaJammu`
+- OS / shell: Windows 11, PowerShell
+
+### User flow
+1. Anyone can browse. Login is only needed to save spots.
+2. Home page: pick an interest category (6 tiles).
+3. Category page: neighborhoods that have at least one spot in that category (with a matching-spot count).
+4. Neighborhood page: spot cards. With `?category=slug`, matching spots are listed first, then the rest under an "Other things to see in <area>" heading.
+5. Spot detail page: full description, neighborhood, address, nearest station, opening hours, best time to visit, budget, and a Save button.
+6. "My Saved" page for logged-in users.
+
+## 2. Tech decisions
+
+| Area | Choice |
+|---|---|
+| Client | React (Vite), React Router, plain JavaScript, plain CSS |
+| Server | Node.js + Express, ES modules |
+| Database | MySQL (`mysql2/promise`), database name `tokyo_guide` |
+| Auth | JWT (HS256, 7 days) + bcrypt, `Authorization: Bearer <token>` |
+| Data | SQL seed file only. No admin pages. |
+
+Rules (full list in `CLAUDE.md`): no TypeScript, no ORM, no state library (React state + one `AuthContext`), no CSS framework unless asked, **parameterized SQL only** (`?` placeholders), secrets only in `server/.env` (never committed), API errors always `{ "error": "message" }`.
+
+**No Anthropic API key is needed.** The app does not call Claude at runtime.
+
+## 3. Database (`server/db/schema.sql`, `seed.sql`)
+
+`schema.sql` drops and recreates `tokyo_guide` (utf8mb4) every time. Re-running it deletes all users and saved spots.
+
+- `users`: id, name, email (unique), password_hash, created_at
+- `categories`: id, name, slug, description
+- `neighborhoods`: id, name, slug, description, image_url
+- `spots`: id, neighborhood_id, category_id, name, short_description, description, address, nearest_station, opening_hours, best_time_to_visit, budget_text, image_url
+- `saved_spots`: user_id, spot_id, saved_at (primary key on both ids, so no duplicates)
+
+Design choices:
+- A neighborhood "matches" a category if it has at least one spot in it. There is no `neighborhood_categories` join table.
+- Each spot has exactly one category.
+- Seed SQL refers to rows by `slug`, not hard-coded ids, so more data can be appended to the end of `seed.sql`.
+
+**Seed (first round):** 6 categories (Luxury, Shopping, Anime & Gaming, Traditional Culture, Food & Nightlife, Nature & Parks), 8 neighborhoods (Ginza, Shibuya, Shinjuku, Harajuku, Akihabara, Asakusa, Ueno, Roppongi), 40 spots (5 per neighborhood). Every category appears in at least 3 neighborhoods.
+
+Known data limits: addresses are area-level only; hours and prices are approximate ("About…"); `image_url` is empty for every row. Spot-check about 10 places on Google Maps before presenting. The user originally wanted up to ~100 spots, so a **second seed round** (about 12 per neighborhood) is planned for later.
+
+## 4. API (all under `/api`)
+
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/health` | – |
+| POST | `/auth/register` | – |
+| POST | `/auth/login` | – |
+| GET | `/auth/me` | yes |
+| GET | `/categories` | – |
+| GET | `/categories/:slug/neighborhoods` | – |
+| GET | `/neighborhoods/:slug` (optional `?category=slug`) | – |
+| GET | `/spots/:id` | – |
+| GET | `/saved` | yes |
+| POST | `/saved/:spotId` (201 new, 200 already saved, 404 unknown spot) | yes |
+| DELETE | `/saved/:spotId` | yes |
+
+`requireAuth` checks that the user still exists and the token's email matches, otherwise 401 "Account not found, please log in again". Login uses the same 401 message for unknown email and wrong password, with equal timing.
+
+## 5. Build status
+
+Plan: 11 build steps. **Steps 1–7 are done, committed and pushed** (latest commit `9a0c51e`; working tree was clean).
+
+| # | Step | Status |
+|---|---|---|
+| 1 | Setup: `CLAUDE.md`, `.env.example`, `.gitignore` | Done |
+| 2 | `schema.sql` + `seed.sql`, loaded into MySQL (6 / 8 / 40 rows) | Done |
+| 3 | Express skeleton, `db.js`, `/api/health` | Done |
+| 4 | Public read endpoints | Done, tested |
+| 5 | Auth endpoints + `requireAuth` | Done, 19 tests passed |
+| 6 | Saved-spots endpoints | Done, 22 tests passed |
+| – | Code-review fixes (auth user check, health 503 `error` field, explicit `.env` path via `server/env.js`, login timing) | Done, 8 new tests passed |
+| 7 | Client skeleton: Vite, router, `/api` proxy, `api.js`, Navbar (Explore link only), HomePage placeholder showing "Server: ok, database: ok", NotFoundPage | Done, checked in browser |
+| **8** | **Browse flow pages: Home category tiles, Category page, Neighborhood page, Spot detail page** | **NEXT** |
+| 9 | Client auth: `AuthContext`, Login and Register pages, Navbar shows Login/Register or name + My Saved + Logout | Pending |
+| 10 | Save feature: `SaveButton`, `SavedPage`, `ProtectedRoute` (logged-out Save goes to `/login`) | Pending |
+| 11 | Polish: loading and error states, CSS, dark/light toggle, README | Pending |
+
+Review findings deliberately skipped: (4) dev-only "cannot reach server" message when the Vite proxy returns a 5xx; (7) saved spots saved in the same second are ordered by spot id.
+
+## 6. Planned extras and open items
+
+- **Dark/light mode toggle** in the Navbar (user asked for it). Use CSS variables for colors, remember the choice in `localStorage`, default to the system preference. Not built yet; check whether `client/src/index.css` already uses CSS variables before step 11.
+- Second, larger seed round (about 100 spots total).
+- Real images or placeholders for `image_url`.
+- Final README (setup steps, schema, screenshots) and a last security and bug review.
+- End-to-end browser test from the plan: register, pick Food & Nightlife, open a neighborhood, open a spot, Save, see it on My Saved, Remove, log out, Save sends you to login.
+
+## 7. Environment notes (Windows)
+
+- Server: `cd server` then `npm run dev` (port 5000). Client: `cd client` then `npm run dev` (port 5173). Use two terminals.
+- `mysql` was added to PATH; it asks for the root password each time. **Type the password in the terminal. Never paste it into chat.**
+- `server/.env` exists locally (DB password, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`). It is gitignored. Only `.env.example` is committed.
+- PowerShell script policy was set with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, so plain `npm` works. If it breaks, use `npm.cmd`.
+- Claude Code runs in "Manual" mode (asks before each edit or command). Plan mode is only for planning. Do not use "allow all edits" or auto mode while learning.
+- Workflow per step: one prompt, test it in the browser or with `Invoke-RestMethod`, commit, then `git push origin main`. Pushing may open a GitHub browser sign-in the first time.
+
+## 8. Exact next steps
+
+1. Open the folder in VS Code and start a new Claude Code chat.
+2. Start MySQL if needed, then run the server and the client (two terminals). Confirm `http://localhost:5173` shows "Server: ok, database: ok".
+3. Paste this into Claude Code:
+
+```text
+Read CLAUDE.md and PROJECT_CONTEXT.md, and run git log --oneline -10. Backend is done and the client skeleton works. Continue with build step 8: Home page category tiles (from GET /api/categories), CategoryPage (/categories/:slug, neighborhood cards with matching-spot counts), NeighborhoodPage (/neighborhoods/:slug, spot cards; keep ?category= so matching spots come first, then an "Other things to see in <area>" section), and SpotDetailPage (/spots/:id, all fields). Use CSS variables for colors so a dark/light toggle can be added later. Include loading and error states. Stop after step 8 and tell me how to check it in the browser.
+```
+
+4. Click through Home, a category, a neighborhood and a spot in the browser. Then commit and push.
+5. Continue with steps 9, 10 and 11 the same way, one prompt at a time.
