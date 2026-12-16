@@ -1,4 +1,5 @@
 # Tokyo Travel Guide
+> **Current Progress & Active Tasks:** Read `@PROJECT_CONTEXT.md` before starting any work.
 
 A web app for exploring Tokyo: pick an interest category → see matching neighborhoods → open a neighborhood's spot cards → open a spot's detail page. Logged-in users can save spots.
 

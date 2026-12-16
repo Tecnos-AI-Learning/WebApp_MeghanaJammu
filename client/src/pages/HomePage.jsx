@@ -1,22 +1,24 @@
-import { useEffect, useState } from 'react';
-import { api } from '../api.js';
+import { Link } from 'react-router';
+import PageStatus from '../components/PageStatus.jsx';
+import { useApi } from '../useApi.js';
 
-// Placeholder for step 7: checks that the client can reach the server.
-// Step 8 replaces this with the category picker.
 export default function HomePage() {
-  const [status, setStatus] = useState('Checking the server...');
+  const { data: categories, error, loading, reload } = useApi('/categories');
 
-  useEffect(() => {
-    api('/health')
-      .then((data) => setStatus(`Server: ${data.status}, database: ${data.db}`))
-      .catch((err) => setStatus(`Server problem: ${err.message}`));
-  }, []);
+  if (loading || error) return <PageStatus error={error} onRetry={reload} />;
 
   return (
     <section>
       <h1>Explore Tokyo</h1>
       <p>Pick an interest to find neighborhoods and spots worth visiting.</p>
-      <p className="muted">{status}</p>
+      <div className="card-grid">
+        {categories.map((category) => (
+          <Link key={category.id} to={`/categories/${category.slug}`} className="card">
+            <h2>{category.name}</h2>
+            <p>{category.description}</p>
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }

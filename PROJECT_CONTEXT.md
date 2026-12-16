@@ -73,7 +73,7 @@ Known data limits: addresses are area-level only; hours and prices are approxima
 
 ## 5. Build status
 
-Plan: 11 build steps. **Steps 1–7 are done, committed and pushed** (latest commit `9a0c51e`; working tree was clean).
+Plan: 11 build steps. **Steps 1–7 are done, committed and pushed** (step 7 is commit `9a0c51e`). **Step 8 is done, tested and committed** (2026-12-16) on the local branch `feature/browse-pages`; it is not pushed or merged into `main` yet. **Step 9 is next.**
 
 | # | Step | Status |
 |---|---|---|
@@ -85,16 +85,26 @@ Plan: 11 build steps. **Steps 1–7 are done, committed and pushed** (latest com
 | 6 | Saved-spots endpoints | Done, 22 tests passed |
 | – | Code-review fixes (auth user check, health 503 `error` field, explicit `.env` path via `server/env.js`, login timing) | Done, 8 new tests passed |
 | 7 | Client skeleton: Vite, router, `/api` proxy, `api.js`, Navbar (Explore link only), HomePage placeholder showing "Server: ok, database: ok", NotFoundPage | Done, checked in browser |
-| **8** | **Browse flow pages: Home category tiles, Category page, Neighborhood page, Spot detail page** | **NEXT** |
-| 9 | Client auth: `AuthContext`, Login and Register pages, Navbar shows Login/Register or name + My Saved + Logout | Pending |
+| 8 | Browse flow pages: Home category tiles, Category page, Neighborhood page, Spot detail page | Done, checked in browser |
+| – | Server fixes: clear error when port 5000 is in use (`server/index.js`), 400 for spot ids that are too large (`server/routes/spots.js`) | Done, committed separately |
+| **9** | **Client auth: `AuthContext`, Login and Register pages, Navbar shows Login/Register or name + My Saved + Logout** | **NEXT** |
 | 10 | Save feature: `SaveButton`, `SavedPage`, `ProtectedRoute` (logged-out Save goes to `/login`) | Pending |
-| 11 | Polish: loading and error states, CSS, dark/light toggle, README | Pending |
+| 11 | Polish: loading and error states, CSS, dark/light toggle, favicon (missing, causes a harmless 404 in the browser console), README | Pending |
+
+Step 8 notes:
+- `client/src/useApi.js` is a small hook (`{ data, error, loading }`) that every browse page uses to load data. `PageStatus` shows the loading and error states.
+- `NeighborhoodPage` loads all spots and splits them into matching and other spots itself, so it does not send `?category=` to the API.
+- The Home page no longer shows the "Server: ok, database: ok" check. Use `http://localhost:5000/api/health` instead.
 
 Review findings deliberately skipped: (4) dev-only "cannot reach server" message when the Vite proxy returns a 5xx; (7) saved spots saved in the same second are ordered by spot id.
 
+Step 8 review findings also skipped on purpose:
+- A neighborhood page opened with a category that has no spots there shows "← All interests" instead of a link back to that category.
+- Cached browse data stays until the browser is refreshed, so refresh open tabs after reloading `seed.sql`.
+
 ## 6. Planned extras and open items
 
-- **Dark/light mode toggle** in the Navbar (user asked for it). Use CSS variables for colors, remember the choice in `localStorage`, default to the system preference. Not built yet; check whether `client/src/index.css` already uses CSS variables before step 11.
+- **Dark/light mode toggle** in the Navbar (user asked for it). Use CSS variables for colors, remember the choice in `localStorage`, default to the system preference. Not built yet, but `client/src/index.css` now keeps all colors as CSS variables in `:root`, so a dark theme only has to override those.
 - Second, larger seed round (about 100 spots total).
 - Real images or placeholders for `image_url`.
 - Final README (setup steps, schema, screenshots) and a last security and bug review.
@@ -103,6 +113,7 @@ Review findings deliberately skipped: (4) dev-only "cannot reach server" message
 ## 7. Environment notes (Windows)
 
 - Server: `cd server` then `npm run dev` (port 5000). Client: `cd client` then `npm run dev` (port 5173). Use two terminals.
+- If the server prints "Could not start the server on port 5000: ... EADDRINUSE", another program (often an older copy of the server) is using the port. Stop it with `Ctrl+C`, then type `rs` in the nodemon terminal. Express 5 also calls the `app.listen` callback when listening fails, so `server/index.js` must keep its `err` check; without it the server prints "Server running" and exits cleanly.
 - `mysql` was added to PATH; it asks for the root password each time. **Type the password in the terminal. Never paste it into chat.**
 - `server/.env` exists locally (DB password, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`). It is gitignored. Only `.env.example` is committed.
 - PowerShell script policy was set with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, so plain `npm` works. If it breaks, use `npm.cmd`.
@@ -111,13 +122,19 @@ Review findings deliberately skipped: (4) dev-only "cannot reach server" message
 
 ## 8. Exact next steps
 
-1. Open the folder in VS Code and start a new Claude Code chat.
-2. Start MySQL if needed, then run the server and the client (two terminals). Confirm `http://localhost:5173` shows "Server: ok, database: ok".
-3. Paste this into Claude Code:
+1. Start MySQL if needed, then run the server and the client (two terminals). Confirm `http://localhost:5000/api/health` reports the server and database as ok.
+2. Step 8 is already tested. To recheck it at `http://localhost:5173`:
+   - Home shows 6 category tiles.
+   - A category shows its neighborhoods with matching-spot counts.
+   - A neighborhood opened from a category lists matching spots first, then "Other things to see in <area>".
+   - A spot shows all its details, and the back links work.
+   - A bad address such as `/spots/99999` shows "Not found".
+   - Stop the server, then refresh the browser: the page shows an error instead of staying on "Loading...". The refresh is needed because visited pages are cached and still open without the server.
+3. When ready, push `feature/browse-pages` and merge it into `main`.
+4. Paste this into Claude Code to start step 9:
 
 ```text
-Read CLAUDE.md and PROJECT_CONTEXT.md, and run git log --oneline -10. Backend is done and the client skeleton works. Continue with build step 8: Home page category tiles (from GET /api/categories), CategoryPage (/categories/:slug, neighborhood cards with matching-spot counts), NeighborhoodPage (/neighborhoods/:slug, spot cards; keep ?category= so matching spots come first, then an "Other things to see in <area>" section), and SpotDetailPage (/spots/:id, all fields). Use CSS variables for colors so a dark/light toggle can be added later. Include loading and error states. Stop after step 8 and tell me how to check it in the browser.
+Read CLAUDE.md and PROJECT_CONTEXT.md, and run git log --oneline -10. Steps 1-8 are done. Continue with build step 9: AuthContext (user + token in localStorage, login/logout), LoginPage (/login) and RegisterPage (/register), and a Navbar that shows Login/Register when logged out, or the user's name, My Saved and Logout when logged in. Include loading and error states. Stop after step 9 and tell me how to check it in the browser.
 ```
 
-4. Click through Home, a category, a neighborhood and a spot in the browser. Then commit and push.
-5. Continue with steps 9, 10 and 11 the same way, one prompt at a time.
+5. Continue with steps 10 and 11 the same way, one prompt at a time.

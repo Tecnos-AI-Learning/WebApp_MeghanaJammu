@@ -1,4 +1,16 @@
 /* Basic styles. More are added as pages are built; polished in step 11. */
+
+/* All colors live here, so a dark theme only has to override these values. */
+:root {
+  --color-bg: #fafaf7;
+  --color-surface: #fff;
+  --color-text: #1f2328;
+  --color-muted: #6b6f76;
+  --color-border: #e5e5e0;
+  --color-accent: #b3261e;
+  --color-accent-soft: #fbeae8;
+}
+
 *,
 *::before,
 *::after {
@@ -9,12 +21,12 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Yu Gothic', sans-serif;
   line-height: 1.5;
-  color: #1f2328;
-  background: #fafaf7;
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 a {
-  color: #b3261e;
+  color: var(--color-accent);
 }
 
 .container {
@@ -29,8 +41,8 @@ main.container {
 }
 
 .navbar {
-  background: #fff;
-  border-bottom: 1px solid #e5e5e0;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .navbar-inner {
@@ -43,7 +55,7 @@ main.container {
 .brand {
   font-weight: 700;
   font-size: 1.1rem;
-  color: #1f2328;
+  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -57,5 +69,112 @@ main.container {
 }
 
 .muted {
-  color: #6b6f76;
+  color: var(--color-muted);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.25rem;
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.card h2,
+.card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.card p {
+  margin: 0 0 0.75rem;
+}
+
+/* Keeps the tag at the bottom, so tags line up across a row of cards */
+.card .tag {
+  margin-top: auto;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+  color: var(--color-accent);
+  text-decoration: none;
+  background: var(--color-accent-soft);
+  border-radius: 999px;
+}
+
+.spot-detail {
+  max-width: 720px;
+}
+
+.details {
+  margin: 1.5rem 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.details > div + div {
+  border-top: 1px solid var(--color-border);
+}
+
+.details dt {
+  color: var(--color-muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.error-box {
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 10px;
+}
+
+.error-box h1 {
+  margin-top: 0;
+}
+
+.button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--color-surface);
+  cursor: pointer;
+  background: var(--color-accent);
+  border: none;
+  border-radius: 6px;
+}
+
+@media (max-width: 500px) {
+  .details > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
