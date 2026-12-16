@@ -4,7 +4,7 @@
 -- Rows are linked by slug, not by id, so new neighborhoods and spots can be
 -- appended to the end of this file.
 -- Hours and prices are approximate and change over time; check official sites.
--- image_url is left NULL until real, licensed images are chosen.
+-- image_url is left NULL here; images.sql sets it.
 
 SET NAMES utf8mb4;
 USE tokyo_guide;

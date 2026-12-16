@@ -51,7 +51,7 @@ Design choices:
 
 **Seed (first round):** 6 categories (Luxury, Shopping, Anime & Gaming, Traditional Culture, Food & Nightlife, Nature & Parks), 8 neighborhoods (Ginza, Shibuya, Shinjuku, Harajuku, Akihabara, Asakusa, Ueno, Roppongi), 40 spots (5 per neighborhood). Every category appears in at least 3 neighborhoods.
 
-Known data limits: addresses are area-level only; hours and prices are approximate ("About…"); `image_url` is empty for every row. Spot-check about 10 places on Google Maps before presenting. The user originally wanted up to ~100 spots, so a **second seed round** (about 12 per neighborhood) is planned for later.
+Known data limits: addresses are area-level only; hours and prices are approximate ("About…"); `seed.sql` leaves `image_url` empty, and `images.sql` fills it for all 8 neighborhoods and 37 of the 40 spots. Spot-check about 10 places on Google Maps before presenting. The user originally wanted up to ~100 spots, so a **second seed round** (about 12 per neighborhood) is planned for later.
 
 ## 4. API (all under `/api`)
 
@@ -73,7 +73,7 @@ Known data limits: addresses are area-level only; hours and prices are approxima
 
 ## 5. Build status
 
-Plan: 11 build steps. **Steps 1–9 are done, merged into `main` and pushed** (step 9 is commit `8dc38fa`). **Step 10 is done, tested and committed** (2026-12-16) on the local branch `feature/saved-spots`; it is not pushed or merged into `main` yet. **Step 11 is next.**
+Plan: 11 build steps. **Steps 1–10 are done, merged into `main` and pushed** (step 10 is commit `b07a372`). **Step 11 is in progress** on the branch `feature/polish`, in four parts (A to D). **Part A (photos) is done, tested and committed** (2026-12-16) on that branch; it is not pushed or merged yet. **Part B (design) is next.** The full plan for parts B, C and D is in section 8.
 
 | # | Step | Status |
 |---|---|---|
@@ -89,7 +89,10 @@ Plan: 11 build steps. **Steps 1–9 are done, merged into `main` and pushed** (s
 | – | Server fixes: clear error when port 5000 is in use (`server/index.js`), 400 for spot ids that are too large (`server/routes/spots.js`) | Done, committed separately |
 | 9 | Client auth: `AuthContext`, Login and Register pages, Navbar shows Login/Register or the user's name + Logout | Done, checked in browser |
 | 10 | Save feature: `SaveButton`, `SavedPage`, `ProtectedRoute` (logged-out Save goes to `/login`), My Saved link in the Navbar | Done, checked in browser (6 review findings fixed) |
-| **11** | **NEXT.** Polish: loading and error states, CSS, dark/light toggle, favicon (missing, causes a harmless 404 in the browser console), show "Could not check your login" as visible text in the Navbar (now only hover text, which phone users cannot see), README | Pending |
+| 11A | Photos: `images.sql`, `Photo` component, `/credits` page, footer | Done, checked in browser |
+| **11B** | **NEXT.** Design: home page carousel, banners, one consistent style, dark/light toggle, favicon | Pending |
+| 11C | MCP server and Claude Code hooks (practice) | Pending |
+| 11D | Finish: README, final review, full browser test, merge and push | Pending |
 
 Step 8 notes:
 - `client/src/useApi.js` is a small hook (`{ data, error, loading }`) that every browse page uses to load data. `PageStatus` shows the loading and error states.
@@ -115,6 +118,13 @@ Step 10 notes:
 - If the saved state cannot be loaded, the spot page shows a message and "Try again" instead of the button.
 - A spot saved or removed in one tab does not update other open tabs until they are refreshed or the page is opened again.
 
+Step 11A notes:
+- All photos are from Wikimedia Commons (CC0, CC BY or CC BY-SA). They are in `client/public/images`, about 1280px wide. `client/src/photoCredits.js` lists the author and license of each one; keep it in step with the files.
+- `shibuya`, `asakusa`, `shinjuku`, `akihabara` and `ueno` also have a `-wide.jpg` version (1920px) for the home page carousel. The carousel is not built yet, and nothing uses these files yet.
+- No good photo was found for Isetan Shinjuku, Hoppy Street and Gonpachi Nishi-Azabu, so they show the placeholder.
+- `components/Photo.jsx` shows a photo in a fixed 3:2 box, or the placeholder when `src` is empty or fails to load.
+- `images.sql` must be run after `seed.sql`. It only sets `image_url`, so it keeps users and saved spots.
+
 Review findings deliberately skipped: (4) dev-only "cannot reach server" message when the Vite proxy returns a 5xx; (7) saved spots saved in the same second are ordered by spot id.
 
 Step 10 review finding skipped on purpose:
@@ -126,10 +136,10 @@ Step 8 review findings also skipped on purpose:
 
 ## 6. Planned extras and open items
 
-- **Dark/light mode toggle** in the Navbar (user asked for it). Use CSS variables for colors, remember the choice in `localStorage`, default to the system preference. Not built yet, but `client/src/index.css` now keeps all colors as CSS variables in `:root`, so a dark theme only has to override those.
+- **Dark/light mode toggle**: part B (section 8). `client/src/index.css` keeps all colors as CSS variables in `:root`, so a dark theme only has to override those.
 - Second, larger seed round (about 100 spots total).
-- Real images or placeholders for `image_url`.
-- Final README (setup steps, schema, screenshots) and a last security and bug review.
+- Photos for the 3 spots that still show the placeholder.
+- Final README and a last security and bug review: part D (section 8).
 - End-to-end browser test from the plan: register, pick Food & Nightlife, open a neighborhood, open a spot, Save, see it on My Saved, Remove, log out, Save sends you to login.
 
 ## 7. Environment notes (Windows)
@@ -142,15 +152,72 @@ Step 8 review findings also skipped on purpose:
 - Claude Code runs in "Manual" mode (asks before each edit or command). Plan mode is only for planning. Do not use "allow all edits" or auto mode while learning.
 - Workflow per step: one prompt, test it in the browser or with `Invoke-RestMethod`, commit, then `git push origin main`. Pushing may open a GitHub browser sign-in the first time.
 
-## 8. Exact next steps
+## 8. Next: the plan for step 11, parts B, C and D
 
-1. Start MySQL if needed, then run the server and the client (two terminals). Confirm `http://localhost:5000/api/health` reports the server and database as ok.
-2. Step 10 is already tested. To recheck it at `http://localhost:5173`:
-   - Logged out, open a spot and click Save: you go to Login. After login you return to that spot, and it is not saved yet.
-   - Click Save: "✓ Saved" and a Remove button appear. Refresh: it is still saved.
-   - Click My Saved in the Navbar: the spot is listed. Click Remove: the empty message and the link to Explore appear.
-   - Click Logout on My Saved: you go to Home. Then open `/saved`: you go to Login, and return to `/saved` after login.
-   - Stop the server and click Save on a spot: an error message appears. Refresh `/saved`: "Could not check your login." with "Try again", not the Login page.
-   - Open `/saved` in two tabs, log out in one and log in as another user: the other tab shows only the new user's spots.
-3. When ready, push `feature/saved-spots` and merge it into `main`.
-4. Start step 11 (polish) in a new chat: read `CLAUDE.md` and this file, run `git log --oneline -10`, create a branch from `main`, and build step 11 only.
+Start a new chat for each part. Read `CLAUDE.md` and this file, run `git log --oneline -10`, stay on the branch `feature/polish`, and build only that part. Then stop and let the user test it. Commit only after the user says so, and do not push before part D.
+
+Before testing, start MySQL if needed, then the server and the client (two terminals). `http://localhost:5000/api/health` should report the server and database as ok. If the database was reset, run `images.sql` after `seed.sql`.
+
+### Part B: design (next)
+
+Make the app look like a professional, lively travel site. No server or database changes, no new packages, no CSS framework, no external fonts.
+
+**Home page, top to bottom:**
+
+1. **Carousel** with 5 slides: Shibuya, Asakusa, Shinjuku, Akihabara, Ueno, using the `-wide.jpg` photos in `client/public/images`.
+   - Each slide has the name, one short line and an "Explore <name>" button to its neighborhood page.
+   - Changes every 6 seconds. Pauses on hover, on keyboard focus and when the tab is hidden.
+   - Arrows, dots, a pause/play button, and swipe on phones.
+   - No automatic movement with reduced motion.
+   - Text is readable on every photo.
+   - Load only the first photo right away.
+   - Still works if the categories fail to load.
+2. **"How it works"** guide in 3 steps: pick an interest, choose a neighborhood, save your favorites.
+3. **The 6 category tiles**, with photos we already have in `client/public/images`. Match them by category slug in the client, with no database change. If a category has no photo, show the normal placeholder.
+
+   | Category | Slug | Photo |
+   |---|---|---|
+   | Luxury | `luxury` | `ginza-six.jpg` |
+   | Shopping | `shopping` | `takeshita-street.jpg` |
+   | Anime & Gaming | `anime-gaming` | `super-potato.jpg` |
+   | Traditional Culture | `traditional-culture` | `senso-ji.jpg` |
+   | Food & Nightlife | `food-nightlife` | `omoide-yokocho.jpg` |
+   | Nature & Parks | `nature-parks` | `shinjuku-gyoen.jpg` |
+
+**Other pages:**
+
+- Neighborhood page: a wide photo banner.
+- Spot page: a large photo, simple icons and a visible Save button.
+- My Saved (with a friendly empty message), Login and Register: the same style.
+
+**Whole app:**
+
+- One consistent style for colors, spacing, buttons and cards.
+- Small hover and fade-in effects, off with reduced motion.
+- Dark/light toggle in the Navbar: starts with the system setting, remembers the choice, no flash of the wrong theme, no crash if storage is blocked.
+- Favicon (it is missing now, which causes a harmless 404 in the browser console).
+- "Could not check your login" as visible text, also on phones (now it is only hover text).
+- Check 320, 375, 768 and 1280px in both themes: no sideways scrolling, readable contrast, visible keyboard focus.
+- All existing features keep working.
+
+### Part C: MCP and hooks
+
+To practise what the user studied. No changes to `client/` or `server/`. Check the official docs first.
+
+- **`mcp-server/`** with its own `package.json`: plain JavaScript, stdio, the official MCP SDK.
+  - Read-only tools `list_categories`, `find_spots` and `get_spot`.
+  - They use the public API at `localhost:5000`, never MySQL or `.env`.
+  - Clear message if the API is not running.
+  - Logs go to stderr only.
+  - Registered in `.mcp.json`.
+- **`.claude/settings.json`** with two hooks that work on Windows:
+  - `PreToolUse` blocks reading or changing `server/.env`, but allows `.env.example`.
+  - `PostToolUse` runs the client build after edits in `client/src` and shows Claude any error.
+- Finish with a short demo script and a simple explanation.
+
+### Part D: finish
+
+- README with setup, features, schema, screenshots, MCP and hooks.
+- Final code and security review.
+- Full browser test (the end-to-end test in section 6).
+- Merge into `main` and push.

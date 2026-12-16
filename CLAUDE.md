@@ -24,6 +24,7 @@ PowerShell 5.1 has no `<` redirection and no `&&`, so run each command on its ow
    ```powershell
    mysql -u root -p -e "source server/db/schema.sql"
    mysql -u root -p -e "source server/db/seed.sql"
+   mysql -u root -p -e "source server/db/images.sql"
    ```
 2. **Start the server** at http://localhost:5000:
    ```powershell
@@ -38,7 +39,7 @@ PowerShell 5.1 has no `<` redirection and no `&&`, so run each command on its ow
    npm install
    npm run dev
    ```
-4. **Reset the data** after changing `seed.sql`: run both `mysql` lines from step 1 again. `schema.sql` drops and recreates the `tokyo_guide` database, which also deletes all users and saved spots.
+4. **Reset the data** after changing `seed.sql`: run all three `mysql` lines from step 1 again, in the same order (`images.sql` adds the photos that `seed.sql` leaves empty). `schema.sql` drops and recreates the `tokyo_guide` database, which also deletes all users and saved spots. `images.sql` on its own is safe to run again at any time: it only sets `image_url`.
 
 ## Project layout
 
@@ -50,14 +51,23 @@ server/
   routes/               auth, categories, neighborhoods, spots, saved
   db/schema.sql         tables
   db/seed.sql           categories, neighborhoods, spots
+  db/images.sql         sets image_url; run after seed.sql
+client/public/images/   photos (about 1280px wide; *-wide.jpg are 1920px for the home carousel)
 client/src/
   App.jsx               routes
   api.js                fetch wrapper that adds the Bearer token
   AuthContext.jsx       user + token (localStorage), login/logout
-  components/           Navbar, SpotCard, NeighborhoodCard, SaveButton, ProtectedRoute
-  pages/                Home, Login, Register, Category, Neighborhood, SpotDetail, Saved
+  photoCredits.js       author and license of every photo, shown on /credits
+  components/           Navbar, Footer, Photo, SpotCard, NeighborhoodCard, SaveButton, ProtectedRoute
+  pages/                Home, Login, Register, Category, Neighborhood, SpotDetail, Saved, Credits
 ```
 
 ## Seed data
 
 Seed SQL refers to rows by `slug` (e.g. `(SELECT id FROM neighborhoods WHERE slug = 'asakusa')`), not hard-coded ids, so new neighborhoods and spots can be appended to the end of `seed.sql`.
+
+## Photos
+
+- Only Wikimedia Commons photos with a CC0, public domain, CC BY or CC BY-SA license. Check the license on the photo's own page, and look at the photo: it must show the right place.
+- To add one: save it in `client/public/images`, add an `UPDATE` to `server/db/images.sql`, and add its author and license to `client/src/photoCredits.js`.
+- A place without a good photo keeps `image_url` NULL, and the app shows a placeholder.

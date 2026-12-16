@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router';
 import PageStatus from '../components/PageStatus.jsx';
+import Photo from '../components/Photo.jsx';
 import SaveButton from '../components/SaveButton.jsx';
 import { useApi } from '../useApi.js';
 
@@ -30,6 +31,7 @@ export default function SpotDetailPage() {
       <Link to={`/categories/${spot.category_slug}`} className="tag">
         {spot.category_name}
       </Link>
+      <Photo src={spot.image_url} alt={`Photo of ${spot.name}`} />
       <p>{spot.description || spot.short_description}</p>
       <SaveButton key={spot.id} spotId={spot.id} />
 
