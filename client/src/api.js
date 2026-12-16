@@ -3,22 +3,34 @@
 // - Sends and receives JSON.
 // - Throws an Error with the server's message (and .status) on failure.
 
-const TOKEN_KEY = 'tokyo_guide_token';
+export const TOKEN_KEY = 'tokyo_guide_token';
 
+// localStorage throws an error when the browser blocks storage for this site.
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
 }
 
+// Returns false if the browser did not allow the change. Pass null to remove the token.
 export function setToken(token) {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
+  try {
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
 // Usage: api('/categories')  or  api('/auth/login', { method: 'POST', body: { email, password } })
-export async function api(path, { method = 'GET', body } = {}) {
+// Pass a signal (e.g. AbortSignal.timeout(10_000)) to stop waiting for the server.
+export async function api(path, { method = 'GET', body, signal } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -30,6 +42,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     res = await fetch(`/api${path}`, {
       method,
       headers,
+      signal,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {

@@ -48,6 +48,8 @@ main.container {
 .navbar-inner {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
   justify-content: space-between;
   min-height: 56px;
 }
@@ -62,10 +64,28 @@ main.container {
 .nav-links {
   display: flex;
   gap: 1rem;
+  min-width: 0;
 }
 
 .nav-links a {
   text-decoration: none;
+}
+
+.user-name {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A button that looks like the links next to it */
+.link-button {
+  padding: 0;
+  font: inherit;
+  color: var(--color-accent);
+  cursor: pointer;
+  background: none;
+  border: none;
 }
 
 .muted {
@@ -169,6 +189,44 @@ main.container {
   cursor: pointer;
   background: var(--color-accent);
   border: none;
+  border-radius: 6px;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.auth-page {
+  max-width: 400px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field input {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted);
+  border-radius: 6px;
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
   border-radius: 6px;
 }
 
