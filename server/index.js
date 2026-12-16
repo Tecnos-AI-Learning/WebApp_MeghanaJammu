@@ -58,6 +58,11 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: message });
 });
 
-app.listen(PORT, () => {
+// Express 5 also calls this callback when listening fails (e.g. port in use).
+app.listen(PORT, (err) => {
+  if (err) {
+    console.error(`Could not start the server on port ${PORT}: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`Server running at http://localhost:${PORT}`);
 });
