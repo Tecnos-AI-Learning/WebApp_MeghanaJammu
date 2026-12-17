@@ -51,7 +51,7 @@ Design choices:
 
 **Seed (first round):** 6 categories (Luxury, Shopping, Anime & Gaming, Traditional Culture, Food & Nightlife, Nature & Parks), 8 neighborhoods (Ginza, Shibuya, Shinjuku, Harajuku, Akihabara, Asakusa, Ueno, Roppongi), 40 spots (5 per neighborhood). Every category appears in at least 3 neighborhoods.
 
-Known data limits: addresses are area-level only; hours and prices are approximate ("About…"); `seed.sql` leaves `image_url` empty, and `images.sql` fills it for all 8 neighborhoods and 37 of the 40 spots. Spot-check about 10 places on Google Maps before presenting. The user originally wanted up to ~100 spots, but a **second seed round** (about 12 per neighborhood) is optional and not part of this version.
+Known data limits: addresses are area-level only; hours and prices are approximate ("About…"); `seed.sql` leaves `image_url` empty, and `images.sql` fills it for all 8 neighborhoods and 37 of the 40 spots. 10 places were checked on Google Maps (2026-12-17). The user originally wanted up to ~100 spots, but a **second seed round** (about 12 per neighborhood) is optional and not part of this version.
 
 ## 4. API (all under `/api`)
 
@@ -192,8 +192,9 @@ Skipped on purpose:
 - `npm audit` in `server` shows 2 moderate issues (`minimatch`, through `nodemon`). `nodemon` is only used during development, so the running app is not affected. The offered fix is a downgrade, so wait for a newer `nodemon`.
 - The blocking hook does not block the Grep tool with the `glob` `*`. A test with a fake file (`FAKE=1`) returned no matches, most likely because of the deny rule.
 
-Still open, for the Google Maps check:
-- The Ueno Zoo text in `seed.sql` mentions giant pandas, which is probably out of date. Check the zoo's website.
+Google Maps check: done by the user (2026-12-17), 10 places. Changed in `seed.sql`:
+- Finding 9 is fixed: the Ueno Zoo text no longer mentions giant pandas.
+- The opening hours of Shinjuku Gyoen and Omotesando Hills were corrected.
 
 Tested by the user in the browser on 2026-12-17, all passed: browsing, login, Save, Remove, logout and the login limit.
 
@@ -242,8 +243,8 @@ Before testing, start MySQL if needed, then the server and the client (two termi
 
 - README with setup, features, schema, screenshots, MCP and hooks.
 - Add `mcp-server/`, `.mcp.json` and `.claude/` to the project layout in `CLAUDE.md`.
-- Final code and security review: done, see the step 11D notes in section 5. One small finding (the Ueno Zoo text) is still open there.
-- Check about 10 places on Google Maps (name, area, nearest station, opening hours).
+- Final code and security review: done, see the step 11D notes in section 5. Finding 9 (the Ueno Zoo text) is fixed.
+- Check about 10 places on Google Maps (name, area, nearest station, opening hours): done (2026-12-17).
 - Full browser test (the end-to-end test in section 6).
 - Merge `feature/polish` into `main` and push, after the user says so. First check that `git status` shows nothing left to commit. Run one line at a time and stop if one fails:
   ```powershell
