@@ -73,7 +73,7 @@ Known data limits: addresses are area-level only; hours and prices are approxima
 
 ## 5. Build status
 
-Plan: 11 build steps. **Steps 1–10 are done, merged into `main` and pushed** (step 10 is commit `b07a372`). **Step 11 is in progress** on the branch `feature/polish`, in four parts (A to D). **Part A (photos) and part B (design) are done, checked in the browser and committed** (2026-12-16) on that branch; they are not pushed or merged yet. **Part C (MCP and hooks) is next.** The plan for parts C and D is in section 8.
+Plan: 11 build steps. **Steps 1–10 are done, merged into `main` and pushed** (step 10 is commit `b07a372`). **Step 11 is in progress** on the branch `feature/polish`, in four parts (A to D). **Part A (photos) and part B (design) are done, checked in the browser and committed** (2026-12-16) on that branch. **Part C (MCP server and hooks) is built and tested** (2026-12-17). **Part D is next**, and its plan is in section 8. `feature/polish` may be pushed to GitHub as a backup. `main` is merged and pushed only in part D.
 
 | # | Step | Status |
 |---|---|---|
@@ -91,8 +91,8 @@ Plan: 11 build steps. **Steps 1–10 are done, merged into `main` and pushed** (
 | 10 | Save feature: `SaveButton`, `SavedPage`, `ProtectedRoute` (logged-out Save goes to `/login`), My Saved link in the Navbar | Done, checked in browser (6 review findings fixed) |
 | 11A | Photos: `images.sql`, `Photo` component, `/credits` page, footer | Done, checked in browser |
 | 11B | Design: home page carousel, banners, one consistent style, dark/light toggle, favicon | Done, checked in browser (5 review findings fixed) |
-| **11C** | **NEXT.** MCP server and Claude Code hooks (practice) | Pending |
-| 11D | Finish: README, final review, full browser test, merge and push | Pending |
+| 11C | MCP server and Claude Code hooks (practice) | Done, 59 hook tests passed |
+| **11D** | **NEXT.** Finish: README, final review, full browser test, merge and push | Pending |
 
 Step 8 notes:
 - `client/src/useApi.js` is a small hook (`{ data, error, loading }`) that every browse page uses to load data. `PageStatus` shows the loading and error states.
@@ -137,6 +137,47 @@ Step 11B notes:
 - "Could not check your login" is now a visible bar under the Navbar.
 - Checked in Edge: every page in both themes at 320, 375, 768 and 1280px, plus the carousel, theme, server-down, blocked-storage and login/save/remove/logout behavior.
 
+Step 11C notes:
+
+In simple words: an **MCP server** gives Claude new tools. A **hook** is a script that Claude Code runs by itself before or after a tool call.
+
+- **MCP server** (`mcp-server/index.js`, started through `.mcp.json`): Claude → MCP server → `http://localhost:5000/api` → MySQL. It only reads public data and never uses MySQL or `.env` itself. Run `npm install` in `mcp-server` once, and start the API first.
+  - `list_categories`: all categories.
+  - `find_spots`: spots in one category, and in one neighborhood if given. The API has no search, so it asks for the matching neighborhoods first and then loads each one. Capital letters do not matter.
+  - `get_spot`: all details of one spot.
+  - Never use `console.log` in it: stdout carries the MCP messages. Use `console.error`.
+- **Blocking hook** (`.claude/hooks/block-env.mjs`, `PreToolUse`): blocks file tools and shell commands that name a file starting with `.env`, except `.env.example`. It also blocks wildcards such as `.e*`, and recursive searches in shell commands (`grep -r`, `Select-String` with `-Recurse`). It only looks at the text and never opens the file. Exit code 2 means block.
+  - `"onFailure": "block"` in `.claude/settings.json` blocks the call if the hook itself crashes. If the hook is ever broken, Claude cannot repair it, so fix the file by hand in VS Code.
+  - Tests: `node .claude/hooks/test-block-env.mjs` (sample text only).
+- **Deny rule** (`Read(.env)` in `.claude/settings.json`): Claude Code's built-in lock. It is there for an at-mention of the .env file, because hooks do not run for that. The official docs call it "best-effort".
+- **Build hook** (`.claude/hooks/build-client.mjs`, `PostToolUse`): runs `npm run build` after Claude edits a file in `client/src`, and shows Claude the error if it fails. It cannot undo the edit.
+- Writing rule: never write an at sign directly before the .env path in any file. Write "at-mention of the .env file".
+
+Step 11C, to check in a new chat (tick off when done):
+- [x] Deny rule: create `hook-test/.env` with only `FAKE=1`, close its editor tab, at-mention it and ask what it contains. `FAKE=1` must not appear. Then delete the folder. Never use the real file.
+- [x] MCP inside Claude Code: ask "Which anime spots are in Akihabara?" (Akihabara Radio Kaikan and Super Potato).
+
+Step 11C demo (API running):
+1. Ask "Which anime spots are in Akihabara?", then "Tell me more about the first one". Claude uses `find_spots` and `get_spot`.
+2. Ask Claude to run `ls server/.env`. The hook blocks it. This command could only show the file name, so it is safe to demo.
+3. Ask Claude to read `server/.env.example`. This works.
+4. Ask Claude to break the closing tag in `Footer.jsx`. It sees the build error. Let it undo the change, and check that `git diff client` is empty.
+
+Step 11C known limits. The hooks prevent accidents; they are not full security:
+- A recursive search such as `grep -r` in Bash can read `.env` without naming it. The common forms are blocked, but others are not, for example `findstr /s`, `rg -uuu`, `git grep --no-index`, or `find` together with `grep`.
+- Other ways to hide the name also work: `Get-Content server\*`, `.??v`, or a name built from pieces in a script.
+- Programs can read the file themselves (`npm run dev` must), and a script could print `process.env`.
+- Claude Code can run simple read commands without asking, so Manual mode does not cover everything.
+- Anyone who edits `.claude/settings.json` can switch the hooks off.
+- The build hook finds build errors only, not wrong behavior in the browser. It does not run for files changed through shell commands, and it can report an error halfway through a change of several files.
+
+Step 11C review findings skipped on purpose:
+- Harmless commands that mention `.env` (such as a commit message) are blocked. Blocking too much is safer than too little.
+- A new file that nothing imports is not checked, because Vite only builds imported files. It is checked once another file imports it.
+- A build that takes over 60 seconds is reported as a failed build. A normal build takes about 2 seconds.
+- An API that takes over 10 seconds gives the "Cannot reach" message. The API is local and fast, and the advice to check the server still fits.
+- Port 5000 is fixed in `mcp-server/index.js`, to keep it simple. If `PORT` changes in the server, change it there too.
+
 Review findings deliberately skipped: (4) dev-only "cannot reach server" message when the Vite proxy returns a 5xx; (7) saved spots saved in the same second are ordered by spot id.
 
 Step 11B review findings skipped for now, because they need testing on a real phone:
@@ -170,38 +211,18 @@ Step 8 review findings also skipped on purpose:
 - `server/.env` exists locally (DB password, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`). It is gitignored. Only `.env.example` is committed.
 - PowerShell script policy was set with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, so plain `npm` works. If it breaks, use `npm.cmd`.
 - Claude Code runs in "Manual" mode (asks before each edit or command). Plan mode is only for planning. Do not use "allow all edits" or auto mode while learning.
-- Workflow per step: one prompt, test it in the browser or with `Invoke-RestMethod`, commit, then `git push origin main`. Pushing may open a GitHub browser sign-in the first time.
+- Workflow per step: one prompt, test it in the browser or with `Invoke-RestMethod`, then commit. `main` is merged and pushed only in part D. Pushing may open a GitHub browser sign-in the first time.
 
-## 8. Next: the plan for step 11, parts C and D
+## 8. Next: the plan for step 11, part D
 
-Start a new chat for each part. Read `CLAUDE.md` and this file, run `git log --oneline -10`, stay on the branch `feature/polish`, and build only that part. Then stop and let the user test it. Commit only after the user says so, and do not push before part D.
+Start a new chat for it. Read `CLAUDE.md` and this file, run `git log --oneline -10`, stay on the branch `feature/polish`, and build only that part. Then stop and let the user test it. Commit and push only after the user says so. `feature/polish` may be pushed as a backup; `main` is merged and pushed at the end of part D.
 
 Before testing, start MySQL if needed, then the server and the client (two terminals). `http://localhost:5000/api/health` should report the server and database as ok. If the database was reset, run `images.sql` after `seed.sql`.
-
-### Part C: MCP and hooks (next)
-
-**Order:** build, test, `/code-review`, fix, test again, commit.
-
-To practise what the user studied. No changes to `client/` or `server/`. Check the official docs first.
-
-- **`mcp-server/`** with its own `package.json`: plain JavaScript, stdio, the official MCP SDK.
-  - Read-only tools `list_categories`, `find_spots` and `get_spot`.
-  - They use the public API at `localhost:5000`, never MySQL or `.env`.
-  - Clear message if the API is not running.
-  - Logs go to stderr only.
-  - Registered in `.mcp.json`.
-- **`.claude/settings.json`** with two hooks that work on Windows:
-  - `PreToolUse` blocks reading or changing `server/.env`, but allows `.env.example`.
-  - `PostToolUse` runs the client build after edits in `client/src` and shows Claude any error.
-- Test the hooks:
-  - Reading or changing `server/.env` must be blocked, also through Bash and PowerShell commands.
-  - `server/.env.example` must be allowed.
-  - A build error in `client/src` must be shown to Claude.
-- Finish with a short demo script and a simple explanation.
 
 ### Part D: finish
 
 - README with setup, features, schema, screenshots, MCP and hooks.
+- Add `mcp-server/`, `.mcp.json` and `.claude/` to the project layout in `CLAUDE.md`.
 - Final code and security review.
 - Check about 10 places on Google Maps (name, area, nearest station, opening hours).
 - Full browser test (the end-to-end test in section 6).
