@@ -73,7 +73,7 @@ Known data limits: addresses are area-level only; hours and prices are approxima
 
 ## 5. Build status
 
-Plan: 11 build steps. **Steps 1–10 are done, merged into `main` and pushed** (step 10 is commit `b07a372`). **Step 11 is in progress** on the branch `feature/polish`, in four parts (A to D). **Part A (photos) and part B (design) are done, checked in the browser and committed** (2026-12-16) on that branch. **Part C (MCP server and hooks) is built and tested** (2026-12-17). **Part D is next**, and its plan is in section 8. `feature/polish` may be pushed to GitHub as a backup. `main` is merged and pushed only in part D.
+Plan: 11 build steps. **All 11 steps are finished.** Step 11 was built on the branch `feature/polish` in four parts (A to D): photos, design, MCP server and hooks, and the finish (section 8). `feature/polish` is merged into `main` and pushed (2026-12-17).
 
 | # | Step | Status |
 |---|---|---|
@@ -92,7 +92,7 @@ Plan: 11 build steps. **Steps 1–10 are done, merged into `main` and pushed** (
 | 11A | Photos: `images.sql`, `Photo` component, `/credits` page, footer | Done, checked in browser |
 | 11B | Design: home page carousel, banners, one consistent style, dark/light toggle, favicon | Done, checked in browser (5 review findings fixed) |
 | 11C | MCP server and Claude Code hooks (practice) | Done, 59 hook tests passed |
-| **11D** | **NEXT.** Finish: README, final review, full browser test, merge and push | Pending |
+| 11D | Finish: README, final review, Google Maps check, full browser test, merge and push | Done (2026-12-17) |
 
 Step 8 notes:
 - `client/src/useApi.js` is a small hook (`{ data, error, loading }`) that every browse page uses to load data. `PageStatus` shows the loading and error states.
@@ -196,7 +196,7 @@ Google Maps check: done by the user (2026-12-17), 10 places. Changed in `seed.sq
 - Finding 9 is fixed: the Ueno Zoo text no longer mentions giant pandas.
 - The opening hours of Shinjuku Gyoen and Omotesando Hills were corrected.
 
-Tested by the user in the browser on 2026-12-17, all passed: browsing, login, Save, Remove, logout and the login limit.
+Tested by the user in the browser on 2026-12-17, all passed: browsing, login, Save, Remove, logout and the login limit. The full browser test from section 6 also passed on 2026-12-17.
 
 Review findings deliberately skipped: (4) dev-only "cannot reach server" message when the Vite proxy returns a 5xx; (7) saved spots saved in the same second are ordered by spot id.
 
@@ -215,8 +215,8 @@ Step 8 review findings also skipped on purpose:
 
 - Optional, not part of this version: a second, larger seed round (about 100 spots total).
 - Photos for the 3 spots that still show the placeholder.
-- Final README and a last security and bug review: part D (section 8).
-- End-to-end browser test from the plan: register, pick Food & Nightlife, open a neighborhood, open a spot, Save, see it on My Saved, Remove, log out, Save sends you to login.
+- Final README and a last security and bug review: done (2026-12-17).
+- End-to-end browser test from the plan (done, passed on 2026-12-17): register, pick Food & Nightlife, open a neighborhood, open a spot, Save, see it on My Saved, Remove, log out, Save sends you to login.
 
 ## 7. Environment notes (Windows)
 
@@ -231,25 +231,17 @@ Step 8 review findings also skipped on purpose:
 - `server/.env` exists locally (DB password, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`). It is gitignored. Only `.env.example` is committed.
 - PowerShell script policy was set with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, so plain `npm` works. If it breaks, use `npm.cmd`.
 - Claude Code runs in "Manual" mode (asks before each edit or command). Plan mode is only for planning. Do not use "allow all edits" or auto mode while learning.
-- Workflow per step: one prompt, test it in the browser or with `Invoke-RestMethod`, then commit. `main` is merged and pushed only in part D. Pushing may open a GitHub browser sign-in the first time.
+- Workflow per step: one prompt, test it in the browser or with `Invoke-RestMethod`, then commit. Commit, merge and push only after the user says so. Pushing may open a GitHub browser sign-in the first time.
 
-## 8. Next: the plan for step 11, part D
-
-Start a new chat for it. Read `CLAUDE.md` and this file, run `git log --oneline -10`, stay on the branch `feature/polish`, and build only that part. Then stop and let the user test it. Commit and push only after the user says so. `feature/polish` may be pushed as a backup; `main` is merged and pushed at the end of part D.
+## 8. Step 11, part D (done)
 
 Before testing, start MySQL if needed, then the server and the client (two terminals). `http://localhost:5000/api/health` should report the server and database as ok. If the database was reset, run `images.sql` after `seed.sql`.
 
 ### Part D: finish
 
-- README with setup, features, schema, screenshots, MCP and hooks.
-- Add `mcp-server/`, `.mcp.json` and `.claude/` to the project layout in `CLAUDE.md`.
+- README with setup, features, schema, screenshots, MCP and hooks: done (2026-12-17). The screenshots are in `docs/screenshots`.
+- Add `mcp-server/`, `.mcp.json`, `.claude/` and `docs/screenshots/` to the project layout in `CLAUDE.md`: done.
 - Final code and security review: done, see the step 11D notes in section 5. Finding 9 (the Ueno Zoo text) is fixed.
 - Check about 10 places on Google Maps (name, area, nearest station, opening hours): done (2026-12-17).
-- Full browser test (the end-to-end test in section 6).
-- Merge `feature/polish` into `main` and push, after the user says so. First check that `git status` shows nothing left to commit. Run one line at a time and stop if one fails:
-  ```powershell
-  git switch main
-  git pull origin main
-  git merge feature/polish
-  git push origin main
-  ```
+- Full browser test (the end-to-end test in section 6): done by the user, passed (2026-12-17).
+- Merge `feature/polish` into `main` and push: done (2026-12-17).

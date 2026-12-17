@@ -60,6 +60,12 @@ client/src/
   photoCredits.js       author and license of every photo, shown on /credits
   components/           Navbar, Footer, Carousel, Icon, ThemeToggle, Photo, SpotCard, NeighborhoodCard, SaveButton, ProtectedRoute
   pages/                Home, Login, Register, Category, Neighborhood, SpotDetail, Saved, Credits
+mcp-server/             MCP server: 3 read-only tools that call the public API (run npm install here once)
+.mcp.json               tells Claude Code how to start the MCP server
+.claude/
+  settings.json         deny rule for .env, and when the hooks run
+  hooks/                block-env.mjs (blocks .env files) and its test, build-client.mjs (builds after client edits)
+docs/screenshots/       screenshots used in README.md
 ```
 
 ## Seed data
