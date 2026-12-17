@@ -178,6 +178,25 @@ Step 11C review findings skipped on purpose:
 - An API that takes over 10 seconds gives the "Cannot reach" message. The API is local and fast, and the advice to check the server still fits.
 - Port 5000 is fixed in `mcp-server/index.js`, to keep it simple. If `PORT` changes in the server, change it there too.
 
+Step 11D notes (final code and security review, 2026-12-17: nothing critical or high, no secrets in the git history):
+
+Fixed:
+- Login and register allow 10 failed tries per 15 minutes from one address (`express-rate-limit` in `server/routes/auth.js`), then answer 429 and the form shows the message. Both share one count, and successful requests do not count. Through the Vite proxy all browsers have the same address, so they share the count too. Restarting the server sets it back to 0, which helps while testing.
+- The server does not start when `JWT_SECRET` is still the example value from `.env.example`.
+- The server listens on `localhost` only, so other devices cannot reach it. Use `http://localhost:5000`, because `http://127.0.0.1:5000` may not work.
+- `.gitignore` covers every name that starts with `.env`, except `.env.example`.
+- Every API request gives up after 10 seconds (in `client/src/api.js`). The page says "The server took too long to answer.", and browse pages offer "Try again".
+
+Skipped on purpose:
+- `.env.example` uses the MySQL `root` user. The database only runs on the developer's own PC, and one user keeps the setup simple. A real deployment needs its own user with fewer rights.
+- `npm audit` in `server` shows 2 moderate issues (`minimatch`, through `nodemon`). `nodemon` is only used during development, so the running app is not affected. The offered fix is a downgrade, so wait for a newer `nodemon`.
+- The blocking hook does not block the Grep tool with the `glob` `*`. A test with a fake file (`FAKE=1`) returned no matches, most likely because of the deny rule.
+
+Still open, for the Google Maps check:
+- The Ueno Zoo text in `seed.sql` mentions giant pandas, which is probably out of date. Check the zoo's website.
+
+Tested by the user in the browser on 2026-12-17, all passed: browsing, login, Save, Remove, logout and the login limit.
+
 Review findings deliberately skipped: (4) dev-only "cannot reach server" message when the Vite proxy returns a 5xx; (7) saved spots saved in the same second are ordered by spot id.
 
 Step 11B review findings skipped for now, because they need testing on a real phone:
@@ -223,7 +242,7 @@ Before testing, start MySQL if needed, then the server and the client (two termi
 
 - README with setup, features, schema, screenshots, MCP and hooks.
 - Add `mcp-server/`, `.mcp.json` and `.claude/` to the project layout in `CLAUDE.md`.
-- Final code and security review.
+- Final code and security review: done, see the step 11D notes in section 5. One small finding (the Ueno Zoo text) is still open there.
 - Check about 10 places on Google Maps (name, area, nearest station, opening hours).
 - Full browser test (the end-to-end test in section 6).
 - Merge `feature/polish` into `main` and push, after the user says so. First check that `git status` shows nothing left to commit. Run one line at a time and stop if one fails:

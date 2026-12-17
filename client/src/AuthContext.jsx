@@ -1,8 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { api, getToken, setToken, TOKEN_KEY } from './api.js';
 
-const TIMEOUT_MS = 10_000;
-
 const AuthContext = createContext(null);
 
 // Usage: const { user, checking, checkFailed, retryCheck, login, register, logout, expired, userApi } = useAuth();
@@ -64,7 +62,7 @@ export function AuthProvider({ children }) {
     setExpired(false);
 
     try {
-      const data = await api('/auth/me', { signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const data = await api('/auth/me');
       if (thisCheck !== latestCheck.current) return;
       if (!data?.user) throw new Error('The server sent an unexpected response.');
       finish(data.user, token);
@@ -132,7 +130,7 @@ export function AuthProvider({ children }) {
   async function userApi(path, options) {
     const token = userToken.current;
     try {
-      const data = await api(path, { signal: AbortSignal.timeout(TIMEOUT_MS), ...options, token });
+      const data = await api(path, { ...options, token });
       if (data === null) throw new Error('The server sent an unexpected response.');
       return data;
     } catch (error) {

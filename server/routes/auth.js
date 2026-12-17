@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
+import { rateLimit } from 'express-rate-limit';
 import pool from '../db.js';
 import { signToken, requireAuth } from '../middleware/auth.js';
 
@@ -12,6 +13,15 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // a real password check and timing doesn't reveal which emails are registered.
 const DUMMY_HASH = bcrypt.hashSync('timing-safe-dummy-password', SALT_ROUNDS);
 
+// Stops password guessing: after 10 failed tries from one address, more tries get a 429
+// until the 15 minutes are over. Login and register share the count.
+const limitFailedTries = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: { error: 'Too many failed tries. Please wait 15 minutes and try again.' },
+});
+
 function cleanEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
@@ -22,7 +32,7 @@ function publicUser(user) {
 }
 
 // POST /api/auth/register  { name, email, password } -> 201 { token, user }
-router.post('/register', async (req, res) => {
+router.post('/register', limitFailedTries, async (req, res) => {
   const body = req.body || {};
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = cleanEmail(body.email);
@@ -69,7 +79,7 @@ router.post('/register', async (req, res) => {
 });
 
 // POST /api/auth/login  { email, password } -> 200 { token, user }
-router.post('/login', async (req, res) => {
+router.post('/login', limitFailedTries, async (req, res) => {
   const body = req.body || {};
   const email = cleanEmail(body.email);
   const password = typeof body.password === 'string' ? body.password : '';

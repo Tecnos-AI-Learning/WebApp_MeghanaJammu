@@ -4,6 +4,7 @@
 // - Throws an Error with the server's message (and .status) on failure.
 
 export const TOKEN_KEY = 'tokyo_guide_token';
+const TIMEOUT_MS = 10_000;
 
 // localStorage throws an error when the browser blocks storage for this site.
 export function getToken() {
@@ -35,11 +36,11 @@ function timeoutError() {
 }
 
 // Usage: api('/categories')  or  api('/auth/login', { method: 'POST', body: { email, password } })
-// Pass a signal (e.g. AbortSignal.timeout(10_000)) to stop waiting for the server. The error
-// then has timedOut = true: the server may still have done what was asked.
+// Gives up when the server does not answer within 10 seconds. The error then has
+// timedOut = true: the server may still have done what was asked.
 // The saved token is sent unless another one is passed. For saved spots, use userApi from
 // useAuth instead.
-export async function api(path, { method = 'GET', body, signal, token = getToken() } = {}) {
+export async function api(path, { method = 'GET', body, token = getToken() } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -50,7 +51,7 @@ export async function api(path, { method = 'GET', body, signal, token = getToken
     res = await fetch(`/api${path}`, {
       method,
       headers,
-      signal,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (err) {
